@@ -4,6 +4,11 @@ Procedural baby-sleep piano music and 1-hour YouTube videos, generated entirely
 on CPU. Each track is written as MIDI, rendered with FluidSynth and a SoundFont,
 then looped into a 60-minute 1080p video with a minimal black cover.
 
+## Download
+
+Latest 60-minute video:
+[v1 — Lullaby Moon (60min)](https://github.com/dawunkim93-eng/baby-sleep-music/releases/download/v1/lullaby_felt_01_60min.mp4)
+
 ## Features
 
 - 4 musical presets that map a text prompt to tempo, key, chord progression,

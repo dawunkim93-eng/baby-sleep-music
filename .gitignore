@@ -1,0 +1,10 @@
+venv/
+.cache/
+wav/
+output/
+midi/
+__pycache__/
+*.pyc
+soundfonts/*.sf2
+images/*
+!images/lullabymoon.png

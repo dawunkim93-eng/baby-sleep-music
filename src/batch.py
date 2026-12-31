@@ -10,6 +10,7 @@ import compose
 import cover
 import make_video
 import render
+import validate
 
 ROOT = Path(__file__).resolve().parent.parent
 IDENTITY = "lullabymoon"
@@ -19,6 +20,11 @@ def run(preset, seed, minutes=60, skip_video=False):
     slug = f"{preset}_{seed:02d}"
 
     midi = compose.generate(preset, seed)
+    errs = validate.check_config(preset) + validate.check_midi(midi)
+    if errs:
+        raise SystemExit("[batch] mood validation failed:\n  " + "\n  ".join(errs))
+    print("[validate] mood guidelines OK")
+
     wav = render.render(midi, reverb=compose.PRESETS[preset]["reverb"])
     img = cover.make_cover(ROOT / "images" / f"{slug}.png", IDENTITY)
     if skip_video:

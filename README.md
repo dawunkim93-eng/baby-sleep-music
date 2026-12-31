@@ -7,25 +7,30 @@ then looped into a 60-minute 1080p video with a minimal black cover.
 ## Download
 
 Latest 60-minute video:
-[v1 — Lullaby Moon (60min)](https://github.com/dawunkim93-eng/baby-sleep-music/releases/download/v1/lullaby_felt_01_60min.mp4)
+[v2 — Cozy Lullaby Moon (60min)](https://github.com/dawunkim93-eng/baby-sleep-music/releases/download/v2/lullaby_felt_01_60min.mp4)
 
 ## Features
 
-- 4 musical presets that map a text prompt to tempo, key, chord progression,
+- 5 musical presets that map a text prompt to tempo, key, chord progression,
   register and articulation
+- Warm "cozy" mood rules (major keys, mid register, 6/8 rocking, consonant
+  melodies) enforced by an automatic validator
 - Seamless, loopable arrangements (the last chord resolves into the first)
 - CPU-only pipeline: no GPU required
 - Minimal pure-black cover with a single identity line (`lullabymoon`)
 - One-command batch generation of videos ready for YouTube
 
+See [docs/MOOD_GUIDELINES.md](docs/MOOD_GUIDELINES.md) for the full mood rules.
+
 ## Presets
 
-| preset | tempo | key | character |
-|---|---|---|---|
-| `lullaby_felt` | 55 | A minor | soft felt-piano chords + melody |
-| `musicbox` | 58 | C major | high music-box arpeggios |
-| `minimal_sparse` | 50 | D minor | sparse long tones |
-| `piano_strings` | 60 | F major | warm block chords + melody |
+| preset | tempo | key | pattern | character |
+|---|---|---|---|---|
+| `lullaby_felt` | 64 | C major | rocking | soft felt-piano 6/8 lullaby |
+| `musicbox` | 66 | C major | arpeggio | delicate music-box arpeggios |
+| `minimal_sparse` | 60 | D major | sparse | airy, spacious piano |
+| `piano_strings` | 64 | F major | rocking | warm 6/8 piano |
+| `lullaby_warm` | 62 | C major | rocking | cozy, gentle rocking |
 
 ## Requirements
 
@@ -39,7 +44,7 @@ Latest 60-minute video:
 
 ```bash
 uv venv --python 3.13 venv
-uv pip install --python venv/bin/python midiutil pillow
+uv pip install --python venv/bin/python midiutil pillow mido
 ```
 
 Put a piano `.sf2` in `soundfonts/` to use it (otherwise a system SoundFont is
@@ -76,7 +81,10 @@ src/
   render.py      # MIDI -> WAV via FluidSynth
   cover.py       # black cover with identity line
   make_video.py  # loop WAV + cover -> 1-hour MP4
+  validate.py    # mood-guideline checks (key/tempo/register/dissonance)
   batch.py       # orchestrates the whole pipeline
+docs/
+  MOOD_GUIDELINES.md
 ```
 
 ## Notes

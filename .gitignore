@@ -9,3 +9,4 @@ soundfonts/
 tools/
 images/*
 !images/lullabymoon.png
+!images/thumb_v3.png

@@ -65,14 +65,16 @@ def _add_cradle(midi, track, ch, seg_start, seg_end, symbol, bar_beats, rng,
 
 
 def arrange(tune, reps=2, tempo=None, transpose=12, intro=2, outro=2,
-            seed=1, out_path=None, soft=True, key_shift=None):
+            seed=1, out_path=None, soft=True, key_shift=None, tempo_exact=False):
     rng = random.Random(seed)
     bar = tune.bar_beats
     meter = tune.meta.get("M", "4/4")
     num, den = _meter(meter)
 
     tempo = tempo or TEMPO.get(tune.name, tune.meta.get("quarter_bpm", 64))
-    if soft:
+    if tempo_exact:
+        tempo = max(40, min(100, int(round(tempo))))
+    elif soft:
         tempo = max(50, min(54, int(round(tempo)) - 12))
     else:
         tempo = max(58, min(74, int(round(tempo))))
@@ -142,12 +144,14 @@ def main():
     ap.add_argument("--out", default=None)
     ap.add_argument("--bright", action="store_true", help="disable soft profile")
     ap.add_argument("--key-shift", type=int, default=None,
-                    help="semitones to transpose melody+chords (default -2 when soft)")
+                    help="semitones to transpose melody+chords")
+    ap.add_argument("--tempo-exact", action="store_true", help="use --tempo as-is")
     args = ap.parse_args()
     tune = abclib.parse_file(args.abc)
     arrange(tune, reps=args.reps, tempo=args.tempo, transpose=args.transpose,
             intro=args.intro, outro=args.outro, seed=args.seed,
-            out_path=args.out, soft=not args.bright, key_shift=args.key_shift)
+            out_path=args.out, soft=not args.bright, key_shift=args.key_shift,
+            tempo_exact=args.tempo_exact)
 
 
 if __name__ == "__main__":

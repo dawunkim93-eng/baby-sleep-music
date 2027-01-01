@@ -51,6 +51,7 @@ def make_video(wav_path, image_path, out_path=None, minutes=60, fps=5, fade=5):
     seg = _segment(image_path, seg_len, fps, vf)
 
     af = (
+        "highpass=f=40,treble=g=2:f=6000,"
         f"afade=t=in:st=0:d={fade},"
         f"afade=t=out:st={duration - fade}:d={fade},"
         "loudnorm=I=-16:TP=-1.5:LRA=11"

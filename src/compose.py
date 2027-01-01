@@ -148,6 +148,11 @@ def generate(preset, seed=1, out_dir=None):
         if bi % bpc == 0:
             current_motif = rng.choice(motifs)
 
+        if p.get("pedal", True):
+            midi.addControllerEvent(track, channel, bar_start, 64, 0)
+            midi.addControllerEvent(track, channel, bar_start + 0.05, 64, 127)
+            midi.addControllerEvent(track, channel, bar_start + bpb * 0.96, 64, 0)
+
         add_note(midi, track, channel, bass, bar_start,
                  bpb * 0.95, rng.randint(vel_low, vel_high), rng, humanize)
 

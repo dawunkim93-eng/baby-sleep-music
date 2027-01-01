@@ -1,96 +1,94 @@
 # baby-sleep-music
 
-Procedural baby-sleep piano music and 1-hour YouTube videos, generated entirely
-on CPU. Each track is written as MIDI, rendered with FluidSynth and a SoundFont,
-then looped into a 60-minute 1080p video with a minimal black cover.
+Procedural baby-sleep piano music and long YouTube videos. The main pipeline
+arranges public-domain lullabies (written in ABC notation) into calm piano
+pieces, generates original lullabies from an 8-bar template, renders them with
+the **Salamander Grand Piano** (Yamaha C5) through **sfizz**, and stitches a
+crossfaded 60-minute medley with a minimal black cover.
 
 ## Download
 
-Latest 60-minute video:
-[v2 — Cozy Lullaby Moon (60min)](https://github.com/dawunkim93-eng/baby-sleep-music/releases/download/v2/lullaby_felt_01_60min.mp4)
+Latest 60-minute medley:
+[v3 — Lullaby Moon Medley](https://github.com/dawunkim93-eng/baby-sleep-music/releases/download/v3/lullabymoon_medley_60min.mp4)
 
-## Features
+## What it does
 
-- 5 musical presets that map a text prompt to tempo, key, chord progression,
-  register and articulation
-- Warm "cozy" mood rules (major keys, mid register, 6/8 rocking, consonant
-  melodies) enforced by an automatic validator
-- Seamless, loopable arrangements (the last chord resolves into the first)
-- CPU-only pipeline: no GPU required
-- Minimal pure-black cover with a single identity line (`lullabymoon`)
-- One-command batch generation of videos ready for YouTube
+- **Arrangements** of public-domain lullabies: Twinkle, Brahms' Wiegenlied,
+  Schubert's Wiegenlied, and the "Mozart" lullaby (Flies/Fleischmann)
+- **Original compositions** from the 8-bar template (I I V I / IV I V I)
+- Piano-only render with the Salamander Grand Piano (sfizz) + EQ master
+- Crossfaded 60-minute medley, 1080p H.264/AAC, ready for YouTube
 
-See [docs/MOOD_GUIDELINES.md](docs/MOOD_GUIDELINES.md) for the full mood rules.
-
-## Presets
-
-| preset | tempo | key | pattern | character |
-|---|---|---|---|---|
-| `lullaby_felt` | 64 | C major | rocking | soft felt-piano 6/8 lullaby |
-| `musicbox` | 66 | C major | arpeggio | delicate music-box arpeggios |
-| `minimal_sparse` | 60 | D major | sparse | airy, spacious piano |
-| `piano_strings` | 64 | F major | rocking | warm 6/8 piano |
-| `lullaby_warm` | 62 | C major | rocking | cozy, gentle rocking |
+All bundled melodies are public domain, so the arrangements and recordings are
+free to monetize.
 
 ## Requirements
 
 - Python 3.11+ (tested with [uv](https://github.com/astral-sh/uv))
-- [FluidSynth](https://www.fluidsynth.org/) (`apt install fluidsynth`)
-- `ffmpeg`
-- A General MIDI SoundFont (`.sf2`), e.g. `TimGM6mb.sf2` or
-  Salamander Grand Piano
+- [sfizz](https://github.com/sfztools/sfizz) (`sfizz_render`)
+- [Salamander Grand Piano](https://github.com/sfzinstruments/SalamanderGrandPiano) (CC-BY)
+- `ffmpeg`, `gh` (or `curl`) for setup
+- Optional fallback: FluidSynth + a General MIDI SoundFont
 
 ## Setup
 
 ```bash
 uv venv --python 3.13 venv
 uv pip install --python venv/bin/python midiutil pillow mido
+./scripts/setup_sfizz.sh        # builds sfizz_render + downloads Salamander
 ```
 
-Put a piano `.sf2` in `soundfonts/` to use it (otherwise a system SoundFont is
-used automatically).
+If sfizz is missing, `render.py` falls back to FluidSynth with
+`MuseScore_General_Full.sf2` or `FluidR3_GM.sf2`.
 
 ## Usage
 
 ```bash
-# list presets
-venv/bin/python src/compose.py --list
+# inspect / validate an ABC score (bar lengths)
+venv/bin/python src/abclib.py tunes/brahms.abc
 
-# one 60-minute video
-venv/bin/python src/batch.py --preset lullaby_felt --count 1 --seed-start 1
+# arrange a lullaby to MIDI (melody + generated accompaniment)
+venv/bin/python src/arrange.py tunes/brahms.abc --reps 2
 
-# produce several variations
-venv/bin/python src/batch.py --preset musicbox --count 3 --seed-start 1
+# generate an original lullaby from the template
+venv/bin/python src/original.py --seed 1 --tempo 66 --reps 4
 
-# audio only (skip the video encoding)
-venv/bin/python src/batch.py --preset piano_strings --count 1 --skip-video
+# render a MIDI with Salamander (sfizz)
+venv/bin/python src/render.py midi/brahms_arr.mid --out wav/render/brahms.wav
+
+# build a 60-minute crossfaded medley
+venv/bin/python src/medley.py wav/render/twinkle_arr.wav wav/render/original_01.wav \
+  wav/render/brahms_arr.wav wav/render/original_02.wav \
+  --out output/medley.wav --minutes 60 --xfade 2.5
+
+# make the video (EQ + fades + loudness normalisation)
+venv/bin/python src/make_video.py output/medley.wav images/lullabymoon.png \
+  --out output/lullabymoon_medley_60min.mp4 --minutes 60
 ```
-
-Generated files:
-
-- `midi/` – MIDI source
-- `wav/` – rendered audio
-- `images/` – cover art
-- `output/` – final `*_60min.mp4`
 
 ## Project layout
 
 ```
 src/
-  compose.py     # preset -> MIDI (loopable)
-  render.py      # MIDI -> WAV via FluidSynth
-  cover.py       # black cover with identity line
-  make_video.py  # loop WAV + cover -> 1-hour MP4
-  validate.py    # mood-guideline checks (key/tempo/register/dissonance)
-  batch.py       # orchestrates the whole pipeline
-docs/
-  MOOD_GUIDELINES.md
+  abclib.py      # ABC subset parser + bar validation
+  chords.py      # chord-symbol parser (C, G7, C/E ...)
+  arrange.py     # melody + accompaniment -> MIDI
+  original.py    # template-based original composition
+  render.py      # MIDI -> WAV (sfizz/Salamander, FluidSynth fallback)
+  medley.py      # crossfaded long medley
+  make_video.py  # medley + cover -> 1-hour MP4
+  compose.py     # older preset-based generator
+  cover.py       # minimal black cover with identity line
+  validate.py    # mood/consonance checks
+tunes/           # public-domain scores in ABC
+scripts/setup_sfizz.sh
+docs/MOOD_GUIDELINES.md
 ```
 
 ## Notes
 
-- SoundFonts are not included. `TimGM6mb.sf2` is GPL; Salamander Grand Piano is
-  CC-BY (attribute the source when redistributing).
-- MIDI and rendered audio produced by this code are your own output.
-- Verify your desired YouTube handle (e.g. `@lullabymoon`) is available before
-  publishing.
+- `sfizz_render` must be called with `--use-eot`, otherwise it renders a very
+  long tail instead of stopping at the end of the MIDI.
+- Salamander Grand Piano samples are not included in this repo (716 MB). The
+  setup script downloads them to `~/sfz/`.
+- See [docs/MOOD_GUIDELINES.md](docs/MOOD_GUIDELINES.md) for the calm-mood rules.

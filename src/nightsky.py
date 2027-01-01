@@ -145,27 +145,41 @@ def make_nightsky(out_path, size=(1280, 720), seed=1,
     bot = np.array([0.028, 0.033, 0.058], np.float32)
     img = top[None, None, :] * (1 - yn[..., None]) + bot[None, None, :] * yn[..., None]
 
-    # Milky Way band
-    ang = math.radians(-22)
+    # Milky Way band: structured glow with core and dust lanes
+    ang = math.radians(-20)
     dx = xx - W * 0.44
     dy = yy - H * 0.56
     v = dx * math.sin(ang) + dy * math.cos(ang)
-    band = np.exp(-(v / (H * 0.20)) ** 2)
-    n = _fbm((H, W), 7, 4, 0.6, rng)
-    mw = band * (0.30 + 0.9 * n)
-    img += mw[..., None] * np.array([0.050, 0.055, 0.085], np.float32)
-    img += (mw ** 2)[..., None] * np.array([0.035, 0.030, 0.025], np.float32)
+    band = np.exp(-(v / (H * 0.22)) ** 2)
+    core = np.exp(-(v / (H * 0.06)) ** 2)
+    n1 = _fbm((H, W), 6, 3, 0.62, rng)
+    n2 = _fbm((H, W), 8, 6, 0.5, rng)
+    dust = _smoothstep(0.55, 0.82, n2)
+    struct = 0.35 + 1.05 * n1
+    mw = band * struct * (1.0 - 0.55 * dust)
+    mw += core * band * (0.6 + 0.8 * n1) * 0.9
+    img += mw[..., None] * np.array([0.070, 0.075, 0.115], np.float32)
+    img += (mw ** 1.4)[..., None] * np.array([0.060, 0.045, 0.030], np.float32)
 
-    # stars (denser along the band)
-    count = 9000
+    # dense faint background stars (cheap speckle field)
+    prob = 0.0011 * (0.35 + 1.3 * band)
+    faint = (rng.random((H, W)) < prob).astype(np.float32)
+    faint *= 0.35 + 0.65 * rng.random((H, W))
+    fimg = Image.fromarray((np.clip(faint, 0, 1) * 255).astype(np.uint8))
+    fimg = fimg.filter(ImageFilter.GaussianBlur(1))
+    faint = np.asarray(fimg, np.float32) / 255.0
+    img += faint[..., None] * np.array([0.75, 0.80, 1.0], np.float32) * 0.9
+
+    # bright stars (denser along the band)
+    count = 16000
     xs = rng.random(count) * W
     ys = rng.random(count) * H
     bandv = band[ys.astype(int), xs.astype(int)]
-    keep = rng.random(count) < (0.12 + 0.88 * bandv)
+    keep = rng.random(count) < np.clip(0.10 + 1.3 * bandv, 0, 1)
     for x, y in zip(xs[keep], ys[keep]):
-        b = rng.random() ** 2.4
-        sigma = 0.55 + b * 1.9
-        inten = 0.10 + 0.95 * b
+        b = rng.random() ** 2.2
+        sigma = 0.5 + b * 2.1
+        inten = 0.08 + 1.0 * b
         ct = rng.random()
         if ct < 0.15:
             color = (0.78, 0.84, 1.0)
@@ -174,8 +188,8 @@ def make_nightsky(out_path, size=(1280, 720), seed=1,
         else:
             color = (1.0, 1.0, 1.0)
         _stamp(img, x, y, sigma, color, inten)
-        if b > 0.72:
-            _spikes(img, x, y, 6 + 10 * b, 0.35, color, inten * 0.5)
+        if b > 0.62:
+            _spikes(img, x, y, 8 + 14 * b, 0.35, color, inten * 0.55)
 
     # moon
     _moon(img, int(moon_cx * W), int(moon_cy * H), int(moon_r * H), rng)

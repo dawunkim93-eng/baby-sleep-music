@@ -82,10 +82,15 @@ src/
   validate.py    # mood/consonance checks
   nightsky.py    # procedural realistic night-sky thumbnail background
   thumbnail.py   # clean Pretendard thumbnail layouts
+  avatar.py      # cute sleeping-crescent channel avatar
+  themes.py      # 8-week theme rotation metadata
+  theme_thumb.py # themed thumbnail (sky + mascot + title)
 tunes/           # public-domain scores in ABC
+content/         # per-video thumbnail + description + meta
 scripts/setup_sfizz.sh
 docs/MOOD_GUIDELINES.md
 docs/UPLOAD_COPY.md
+docs/THEMES.md
 ```
 
 ## Notes

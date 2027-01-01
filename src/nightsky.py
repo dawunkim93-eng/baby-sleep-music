@@ -134,7 +134,7 @@ def _moon(img, cx, cy, R, rng):
 
 def make_nightsky(out_path, size=(1280, 720), seed=1,
                   moon_cx=0.72, moon_cy=0.38, moon_r=0.20,
-                  identity=IDENTITY):
+                  identity=IDENTITY, return_image=False):
     rng = np.random.default_rng(seed)
     SS = 2
     W, H = size[0] * SS, size[1] * SS
@@ -217,26 +217,27 @@ def make_nightsky(out_path, size=(1280, 720), seed=1,
     out = out.resize(size, Image.LANCZOS)
 
     # identity text
-    d = ImageDraw.Draw(out)
-    try:
-        font = ImageFont.truetype(FONT_LIGHT, 19)
-    except OSError:
-        font = ImageFont.load_default()
-    tracking = 10
-    widths = [d.textlength(ch, font=font) for ch in identity]
-    total = sum(widths) + tracking * (len(identity) - 1)
-    x = (size[0] - total) / 2
-    y = size[1] - 44
-    d.text((x + 1, y + 1), identity, font=font, fill=(0, 0, 0))
-    for ch, w in zip(identity, widths):
-        d.text((x, y), ch, font=font, fill=(158, 158, 168))
-        x += w + tracking
+    if identity:
+        d = ImageDraw.Draw(out)
+        try:
+            font = ImageFont.truetype(FONT_LIGHT, 19)
+        except OSError:
+            font = ImageFont.load_default()
+        tracking = 10
+        widths = [d.textlength(ch, font=font) for ch in identity]
+        total = sum(widths) + tracking * (len(identity) - 1)
+        x = (size[0] - total) / 2
+        y = size[1] - 44
+        d.text((x + 1, y + 1), identity, font=font, fill=(0, 0, 0))
+        for ch, w in zip(identity, widths):
+            d.text((x, y), ch, font=font, fill=(158, 158, 168))
+            x += w + tracking
 
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out.save(out_path, "PNG", optimize=True)
     print(f"[nightsky] {out_path}  ({out_path.stat().st_size // 1024} KB)")
-    return out_path
+    return out if return_image else out_path
 
 
 def main():

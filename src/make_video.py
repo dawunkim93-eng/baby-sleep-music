@@ -36,7 +36,7 @@ def _segment(image_path, seg_len, fps, vf):
 
 
 def make_video(wav_path, image_path, out_path=None, minutes=60, fps=5, fade=5,
-               second_image=None, switch_seconds=300):
+               second_image=None, switch_seconds=300, tone="soft"):
     wav_path = Path(wav_path)
     image_path = Path(image_path)
     for p in (wav_path, image_path):
@@ -46,11 +46,24 @@ def make_video(wav_path, image_path, out_path=None, minutes=60, fps=5, fade=5,
     out = Path(out_path) if out_path else OUT_DIR / f"{wav_path.stem}_{minutes}min.mp4"
     out.parent.mkdir(parents=True, exist_ok=True)
 
+    tones = {
+        "soft": ("highpass=f=30,treble=g=-5:f=3000,lowpass=f=9000,",
+                 "loudnorm=I=-18:TP=-1.5:LRA=9"),
+        "bright": ("highpass=f=40,treble=g=2:f=6000,",
+                   "loudnorm=I=-16:TP=-1.5:LRA=11"),
+        "dull1": ("highpass=f=30,highshelf=g=-8:f=2000,lowpass=f=5500,",
+                  "loudnorm=I=-18:TP=-1.5:LRA=9"),
+        "dull2": ("highpass=f=30,lowpass=f=4800,acrusher=bits=12:mode=log:aa=1:mix=1,",
+                  "loudnorm=I=-18:TP=-1.5:LRA=9"),
+        "dull3": ("highpass=f=30,highshelf=g=-10:f=1500,lowpass=f=3500,",
+                  "loudnorm=I=-18:TP=-1.5:LRA=9"),
+    }
+    eq, lufs = tones.get(tone, tones["soft"])
     af = (
-        "highpass=f=40,treble=g=2:f=6000,"
-        f"afade=t=in:st=0:d={fade},"
-        f"afade=t=out:st={duration - fade}:d={fade},"
-        "loudnorm=I=-16:TP=-1.5:LRA=11"
+        eq
+        + f"afade=t=in:st=0:d={fade},"
+        + f"afade=t=out:st={duration - fade}:d={fade},"
+        + lufs
     )
 
     if second_image:
@@ -110,9 +123,12 @@ def main():
     ap.add_argument("--fps", type=int, default=5)
     ap.add_argument("--second-image", default=None)
     ap.add_argument("--switch-seconds", type=int, default=300)
+    ap.add_argument("--tone", choices=["soft", "bright", "dull1", "dull2", "dull3"],
+                    default="soft")
     args = ap.parse_args()
     make_video(args.wav, args.image, args.out, args.minutes, args.fps,
-               second_image=args.second_image, switch_seconds=args.switch_seconds)
+               second_image=args.second_image, switch_seconds=args.switch_seconds,
+               tone=args.tone)
 
 
 if __name__ == "__main__":

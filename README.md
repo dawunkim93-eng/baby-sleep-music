@@ -80,9 +80,12 @@ src/
   compose.py     # older preset-based generator
   cover.py       # minimal black cover with identity line
   validate.py    # mood/consonance checks
+  nightsky.py    # procedural realistic night-sky thumbnail background
+  thumbnail.py   # clean Pretendard thumbnail layouts
 tunes/           # public-domain scores in ABC
 scripts/setup_sfizz.sh
 docs/MOOD_GUIDELINES.md
+docs/UPLOAD_COPY.md
 ```
 
 ## Notes
@@ -92,3 +95,4 @@ docs/MOOD_GUIDELINES.md
 - Salamander Grand Piano samples are not included in this repo (716 MB). The
   setup script downloads them to `~/sfz/`.
 - See [docs/MOOD_GUIDELINES.md](docs/MOOD_GUIDELINES.md) for the calm-mood rules.
+- See [docs/UPLOAD_COPY.md](docs/UPLOAD_COPY.md) for YouTube description templates.

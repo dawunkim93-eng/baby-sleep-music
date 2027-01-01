@@ -119,3 +119,19 @@ A little lullaby for tonight.
 - 타임스탬프는 실제 메들리 렌더 기준으로 확인 후 확정합니다.
 - Salamander Grand Piano는 CC BY 3.0이므로 출처 표기를 유지합니다.
 - 원곡(작은별·브람스·슈베르트·플리스)은 퍼블릭 도메인입니다.
+
+## 릴리스 첨부 규칙
+
+GitHub 릴리스에는 **영상과 `upload.txt`를 항상 함께** 첨부합니다.
+
+```bash
+gh release create <tag> output/<video>.mp4 \
+  content/<episode>/upload.txt \
+  --title "<title>" --notes "<notes>"
+# 또는 기존 릴리스에 추가
+gh release upload <tag> content/<episode>/upload.txt --clobber
+```
+
+`upload.txt`에는 `[제목] / [설명] / [태그] / [해시태그]` 섹션이 들어갑니다.
+타임스탬프는 해당 영상의 실제 트랙 길이로 계산해 갱신합니다.
+

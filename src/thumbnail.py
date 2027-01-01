@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Generate a 1280x720 YouTube thumbnail in the Lullaby Moon style.
+"""Generate clean 1280x720 Lullaby Moon thumbnails (Pretendard, minimal).
 
-Deep night gradient, soft moon glow, sparse stars, a large warm title, an
-English subtitle, a gold duration badge, and a small identity line.
+Two layouts:
+  A - centered minimal
+  B - editorial, left-aligned
+No stars, minimal glow, thin gold hairline.
 """
 import argparse
 import random
@@ -16,15 +18,16 @@ IMG_DIR = ROOT / "images"
 W, H = 1280, 720
 IDENTITY = "lullabymoon"
 
-KO_BOLD = "/home/lucky/.local/share/fonts/NanumGothic-Bold.ttf"
-KO_REG = "/home/lucky/.local/share/fonts/NanumGothic-Regular.ttf"
-LATIN = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+FONT_DIR = Path.home() / ".local/share/fonts/Pretendard"
+SEMI = str(FONT_DIR / "Pretendard-SemiBold.otf")
+REG = str(FONT_DIR / "Pretendard-Regular.otf")
+LIGHT = str(FONT_DIR / "Pretendard-Light.otf")
 
-TOP = (10, 15, 30)
-BOTTOM = (22, 11, 42)
-WARM = (245, 239, 224)
+BG_TOP = (10, 10, 12)
+BG_BOT = (17, 17, 24)
+WARM = (242, 236, 224)
 GOLD = (201, 168, 106)
-MUTED = (154, 154, 154)
+MUTED = (150, 150, 162)
 
 
 def _font(path, size):
@@ -34,90 +37,97 @@ def _font(path, size):
         return ImageFont.load_default()
 
 
-def _fit(draw, text, path, start, maxw):
-    size = start
-    while size > 20:
-        font = _font(path, size)
-        if draw.textbbox((0, 0), text, font=font)[2] <= maxw:
-            return font
-        size -= 4
-    return _font(path, 20)
-
-
-def _spaced(draw, text, font, fill, tracking, cx, y):
+def _text_w(draw, text, font, tracking):
     widths = [draw.textlength(ch, font=font) for ch in text]
-    total = sum(widths) + tracking * (len(text) - 1)
-    x = cx - total / 2
+    return sum(widths) + tracking * (len(text) - 1), widths
+
+
+def _tracked(draw, text, font, fill, tracking, x, y, align="left"):
+    total, widths = _text_w(draw, text, font, tracking)
+    if align == "center":
+        x -= total / 2
+    elif align == "right":
+        x -= total
+    bbox = draw.textbbox((0, 0), text, font=font)
+    y -= bbox[1]
     for ch, w in zip(text, widths):
         draw.text((x, y), ch, font=font, fill=fill)
         x += w + tracking
 
 
-def _gradient():
+def _fit(draw, text, path, start, maxw, tracking):
+    size = start
+    while size > 24:
+        font = _font(path, size)
+        total, _ = _text_w(draw, text, font, tracking)
+        if total <= maxw:
+            return font
+        size -= 2
+    return _font(path, 24)
+
+
+def _background():
     img = Image.new("RGB", (W, H))
     d = ImageDraw.Draw(img)
     for y in range(H):
         t = y / (H - 1)
         d.line([(0, y), (W, y)],
-               fill=tuple(int(TOP[i] * (1 - t) + BOTTOM[i] * t) for i in range(3)))
+               fill=tuple(int(BG_TOP[i] * (1 - t) + BG_BOT[i] * t) for i in range(3)))
     return img
 
 
 def _moon(img, cx, cy, r):
     glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    gd = ImageDraw.Draw(glow)
-    for rr in range(r * 4, r, -8):
-        a = int(55 * (1 - (rr - r) / (r * 3)))
-        gd.ellipse([cx - rr, cy - rr, cx + rr, cy + rr],
-                   fill=(255, 244, 214, max(0, a)))
-    gd.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(255, 250, 232, 255))
+    g = ImageDraw.Draw(glow)
+    for rr in range(r * 3, r, -3):
+        a = int(16 * (1 - (rr - r) / (r * 2)))
+        g.ellipse([cx - rr, cy - rr, cx + rr, cy + rr],
+                  fill=(255, 246, 226, max(0, a)))
     glow = glow.filter(ImageFilter.GaussianBlur(12))
-    return Image.alpha_composite(img.convert("RGBA"), glow)
-
-
-def make_thumbnail(out_path, main="포근한 자장가", sub="Cozy Piano Lullabies",
-                   badge="60분 통잠", identity=IDENTITY, seed=1):
-    rng = random.Random(seed)
-    img = _gradient()
-    img = _moon(img, W - 210, 150, 62)
-
-    sd = ImageDraw.Draw(img)
-    for _ in range(90):
-        x, y = rng.randint(0, W), rng.randint(0, H // 2)
-        r = rng.choice([1, 1, 2])
-        sd.ellipse([x - r, y - r, x + r, y + r],
-                   fill=(255, 255, 255, rng.randint(50, 150)))
-
+    img = Image.alpha_composite(img.convert("RGBA"), glow)
     d = ImageDraw.Draw(img)
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(252, 246, 230, 235))
+    return img
 
-    # main title
-    ft = _fit(d, main, KO_BOLD, 132, 1080)
-    bbox = d.textbbox((0, 0), main, font=ft)
-    tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
-    tx, ty = (W - tw) / 2 - bbox[0], 230
-    d.text((tx, ty), main, font=ft, fill=WARM,
-           stroke_width=3, stroke_fill=(8, 10, 20))
 
-    # english subtitle
-    fs = _fit(d, sub, KO_REG, 48, 1000)
-    sb = d.textbbox((0, 0), sub, font=fs)
-    d.text(((W - (sb[2] - sb[0])) / 2, 400), sub, font=fs, fill=(196, 200, 214))
+def _hairline(d, x, y, width, color=GOLD):
+    d.line([(x, y), (x + width, y)], fill=color, width=2)
 
-    # gold badge
-    fb = _font(KO_BOLD, 40)
-    bb = d.textbbox((0, 0), badge, font=fb)
-    bw, bh = bb[2] - bb[0], bb[3] - bb[1]
-    pad_x, pad_y = 34, 16
-    bx = (W - (bw + pad_x * 2)) / 2
-    by = 480
-    d.rounded_rectangle([bx, by, bx + bw + pad_x * 2, by + bh + pad_y * 2],
-                        radius=(bh + pad_y * 2) // 2, fill=GOLD)
-    d.text((bx + pad_x - bb[0], by + pad_y - bb[1]), badge, font=fb,
-           fill=(20, 16, 8))
 
-    # identity
-    fi = _font(LATIN, 26)
-    _spaced(d, identity, fi, MUTED, 10, W / 2, 640)
+def layout_a(draw, main, sub, badge, identity):
+    _tracked(draw, main, _fit(draw, main, SEMI, 96, 1000, 10),
+             WARM, 10, W / 2, 258, "center")
+    _hairline(draw, W / 2 - 60, 402, 120)
+    _tracked(draw, sub.upper(), _font(REG, 22), MUTED, 6, W / 2, 430, "center")
+    _tracked(draw, badge.upper(), _font(REG, 26), GOLD, 4, W / 2, 498, "center")
+    _tracked(draw, identity, _font(LIGHT, 18), (120, 120, 132), 8,
+             W / 2, 648, "center")
+
+
+def layout_b(draw, main, sub, badge, identity):
+    x = 96
+    _tracked(draw, main, _fit(draw, main, SEMI, 104, 1000, 6),
+             WARM, 6, x, 220, "left")
+    _hairline(draw, x, 384, 160)
+    _tracked(draw, sub.upper(), _font(REG, 22), MUTED, 6, x, 412, "left")
+    _tracked(draw, badge.upper(), _font(REG, 28), GOLD, 4, x, 596, "left")
+    _tracked(draw, identity, _font(LIGHT, 18), (120, 120, 132), 8,
+             W - 96, 640, "right")
+
+
+def make_thumbnail(out_path, layout="A", main="포근한 자장가",
+                   sub="COZY PIANO LULLABIES", badge="60 MIN",
+                   identity=IDENTITY):
+    img = _background()
+    if layout.upper() == "A":
+        img = _moon(img, W / 2, 150, 30)
+    else:
+        img = _moon(img, W - 150, 140, 30)
+    d = ImageDraw.Draw(img)
+    if layout.upper() == "A":
+        layout_a(d, main, sub, badge, identity)
+    else:
+        layout_b(d, main, sub, badge, identity)
 
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -127,15 +137,16 @@ def make_thumbnail(out_path, main="포근한 자장가", sub="Cozy Piano Lullabi
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Generate a Lullaby Moon thumbnail")
-    ap.add_argument("--out", default=str(IMG_DIR / "thumb_v3.png"))
+    ap = argparse.ArgumentParser(description="Generate clean thumbnails")
+    ap.add_argument("--layout", choices=["A", "B"], default="A")
+    ap.add_argument("--out", default=None)
     ap.add_argument("--main", default="포근한 자장가")
-    ap.add_argument("--sub", default="Cozy Piano Lullabies")
-    ap.add_argument("--badge", default="60분 통잠")
+    ap.add_argument("--sub", default="COZY PIANO LULLABIES")
+    ap.add_argument("--badge", default="60 MIN")
     ap.add_argument("--identity", default=IDENTITY)
-    ap.add_argument("--seed", type=int, default=1)
     args = ap.parse_args()
-    make_thumbnail(args.out, args.main, args.sub, args.badge, args.identity, args.seed)
+    out = args.out or str(IMG_DIR / f"thumb_v3_{args.layout}.png")
+    make_thumbnail(out, args.layout, args.main, args.sub, args.badge, args.identity)
 
 
 if __name__ == "__main__":

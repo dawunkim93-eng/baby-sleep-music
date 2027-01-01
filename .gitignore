@@ -10,3 +10,5 @@ tools/
 images/*
 !images/lullabymoon.png
 !images/thumb_v3.png
+!images/thumb_v3_A.png
+!images/thumb_v3_B.png

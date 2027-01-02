@@ -61,9 +61,12 @@ venv/bin/python src/medley.py wav/render/twinkle_arr.wav wav/render/original_01.
   wav/render/brahms_arr.wav wav/render/original_02.wav \
   --out output/medley.wav --minutes 60 --xfade 2.5
 
+# make the cover (writes images/pogunpiano.png)
+venv/bin/python src/cover.py
+
 # make the video (EQ + fades + loudness normalisation)
-venv/bin/python src/make_video.py output/medley.wav images/lullabymoon.png \
-  --out output/lullabymoon_medley_60min.mp4 --minutes 60
+venv/bin/python src/make_video.py output/medley.wav images/pogunpiano.png \
+  --out output/pogunpiano_medley_60min.mp4 --minutes 60
 ```
 
 ## Project layout

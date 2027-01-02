@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate clean 1280x720 Lullaby Moon thumbnails (Pretendard, minimal).
+"""Generate clean 1280x720 PogunPiano thumbnails (Pretendard, minimal).
 
 Two layouts:
   A - centered minimal
@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 IMG_DIR = ROOT / "images"
 
 W, H = 1280, 720
-IDENTITY = "lullabymoon"
+IDENTITY = "pogunpiano"
 
 FONT_DIR = Path.home() / ".local/share/fonts/Pretendard"
 SEMI = str(FONT_DIR / "Pretendard-SemiBold.otf")

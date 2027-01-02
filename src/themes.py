@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""8-week theme rotation for Lullaby Moon uploads (Tue & Fri).
+"""8-week theme rotation for PogunPiano uploads (Tue & Fri).
 
 Each theme maps to a thumbnail look, title keywords, hashtags and a suggested
 musical variation. `visual` selects the background generator in theme_thumb.py.

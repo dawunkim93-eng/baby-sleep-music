@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Themed thumbnail with minimal text: the theme visual, a small mascot, and
-only the 'lullabymoon' identity line."""
+only the 'pogunpiano' identity line."""
 import argparse
 from pathlib import Path
 
@@ -13,7 +13,7 @@ import themes
 ROOT = Path(__file__).resolve().parent.parent
 IMG_DIR = ROOT / "images"
 FONT_LIGHT = str(Path.home() / ".local/share/fonts/Pretendard/Pretendard-Light.otf")
-IDENTITY = "lullabymoon"
+IDENTITY = "pogunpiano"
 
 
 def _mascot(height=150):

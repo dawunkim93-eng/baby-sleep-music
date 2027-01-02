@@ -1,6 +1,7 @@
 # 업로드 문안 — YouTube 설명 템플릿
 
-브랜드: **Lullaby Moon** · 핸들 `@lullabymoon`
+브랜드: **포근피아노 PogunPiano** · 핸들 `@pogunpiano`
+(핸들은 2027-01-16경 변경 예정, 그 전까지는 `@lullabymoon`)  
 톤: 차분·미니멀 / 대상: 아이와 보호자 / 업로드: 매주 화·금
 
 > 원칙: 참고 채널의 문장을 그대로 쓰지 않고, 구조만 참고해 우리 어조로 새로 씁니다.
@@ -36,14 +37,14 @@ A quiet piano long-play for bedtime. Play it softly and let the night settle.
 Hand-arranged public-domain lullabies and original pieces.
 New videos every Tue & Fri.
 
-📌 원곡은 퍼블릭 도메인 자장가이며, 편곡·연주·녹음은 Lullaby Moon의 창작물입니다.
+📌 원곡은 퍼블릭 도메인 자장가이며, 편곡·연주·녹음은 포근피아노의 창작물입니다.
 Source melodies are public domain; arrangements and recordings are our own.
 
 🎹 Piano: Salamander Grand Piano (Yamaha C5) by Alexander Holm, CC BY 3.0
 rendered with sfizz.
 
-© 2026 Lullaby Moon. All rights reserved.
-모든 편곡·연주·녹음의 저작권은 Lullaby Moon에 있습니다.
+© 2026 포근피아노 PogunPiano. All rights reserved.
+모든 편곡·연주·녹음의 저작권은 포근피아노에 있습니다.
 무단 복제·재업로드를 금합니다. / Unauthorized reuse is not permitted.
 
 #아기수면음악 #자장가 #수면피아노 #태교음악 #통잠
@@ -65,14 +66,14 @@ A little original lullaby for tonight.
 새 영상은 매주 화·금 업로드됩니다.
 
 [English]
-An original lullaby, composed and recorded by Lullaby Moon.
+An original lullaby, composed and recorded by PogunPiano.
 New videos every Tue & Fri.
 
 🎹 Piano: Salamander Grand Piano (Yamaha C5) by Alexander Holm, CC BY 3.0
 rendered with sfizz.
 
-© 2026 Lullaby Moon. All rights reserved.
-모든 작곡·연주·녹음의 저작권은 Lullaby Moon에 있습니다.
+© 2026 포근피아노 PogunPiano. All rights reserved.
+모든 작곡·연주·녹음의 저작권은 포근피아노에 있습니다.
 무단 복제·재업로드를 금합니다. / Unauthorized reuse is not permitted.
 
 #아기자장가 #창작자장가 #수면음악 #피아노자장가
@@ -84,7 +85,7 @@ rendered with sfizz.
 ## C. 채널 소개(About)
 
 ```
-🌙 Lullaby Moon — 아기와 부모의 밤을 위한 피아노
+🌙 포근피아노 PogunPiano — 아기와 부모의 밤을 위한 피아노
 잠드는 시간을 조금 더 포근하게 만드는 채널입니다.
 
 · 직접 편곡한 자장가와 창작곡
@@ -107,7 +108,7 @@ Cozy piano for babies and parents. New videos every Tue & Fri.
 ```
 🌙 오늘 밤의 작은 자장가
 A little lullaby for tonight.
-© 2026 Lullaby Moon
+© 2026 포근피아노 PogunPiano
 #자장가 #수면음악 #lullaby #babysleep
 ```
 

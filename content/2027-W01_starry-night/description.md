@@ -34,14 +34,14 @@ Gentle piano lullabies under a starry sky.
 11:02 창작 자장가 4
 (약 12:35부터 같은 순서로 반복)
 
-📌 원곡은 퍼블릭 도메인 자장가이며, 편곡·연주·녹음은 Lullaby Moon의 창작물입니다.
+📌 원곡은 퍼블릭 도메인 자장가이며, 편곡·연주·녹음은 포근피아노의 창작물입니다.
 Source melodies are public domain; arrangements and recordings are our own.
 
 🎹 Piano: Salamander Grand Piano (Yamaha C5) by Alexander Holm, CC BY 3.0
 rendered with sfizz.
 
-© 2026 Lullaby Moon. All rights reserved.
-모든 편곡·연주·녹음의 저작권은 Lullaby Moon에 있습니다.
+© 2026 포근피아노 PogunPiano. All rights reserved.
+모든 편곡·연주·녹음의 저작권은 포근피아노에 있습니다.
 무단 복제·재업로드를 금합니다. / Unauthorized reuse is not permitted.
 
 #아기수면음악 #자장가 #수면피아노 #태교음악

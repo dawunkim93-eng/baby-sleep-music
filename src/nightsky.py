@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 IMG_DIR = ROOT / "images"
 
 FONT_LIGHT = str(Path.home() / ".local/share/fonts/Pretendard/Pretendard-Light.otf")
-IDENTITY = "lullabymoon"
+IDENTITY = "pogunpiano"
 
 
 def _fbm(shape, octaves, base, persistence, rng):

@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2040 960" width="2040" height="960">
+<!-- 포근피아노 캐릭터 원본. 각 부품은 (0,0)을 중심으로 그려져 있어 <use>로 옮기고 키워 쓴다. 모자는 양이나 아기와 같은 좌표에 겹쳐 그린다. -->
+<defs>
+<g id="lamb-sleep">
+<g fill="#FFFDF8"><circle cx="0" cy="-120" r="104"/><circle cx="-104" cy="-88" r="88"/><circle cx="104" cy="-88" r="88"/><circle cx="-162" cy="4" r="84"/><circle cx="162" cy="4" r="84"/><circle cx="-146" cy="104" r="84"/><circle cx="146" cy="104" r="84"/><rect x="-150" y="-80" width="300" height="300" rx="60"/></g>
+<path d="M-132 -118a26 26 0 0 1 44 -18M96 -134a26 26 0 0 1 40 24M-204 98a26 26 0 0 0 36 30M204 98a26 26 0 0 1 -36 30" fill="none" stroke="#F0E2CF" stroke-width="9" stroke-linecap="round"/>
+<g transform="translate(-196 6) rotate(-24)"><ellipse rx="74" ry="38" fill="#F7C6A8"/><ellipse cx="-4" cy="4" rx="46" ry="19" fill="#FF9C8C"/></g>
+<g transform="translate(196 6) rotate(24)"><ellipse rx="74" ry="38" fill="#F7C6A8"/><ellipse cx="4" cy="4" rx="46" ry="19" fill="#FF9C8C"/></g>
+<path d="M0 -84C86 -84 138 -30 138 44C138 116 78 150 0 150C-78 150 -138 116 -138 44C-138 -30 -86 -84 0 -84Z" fill="#F7C6A8"/>
+<g fill="#FFFDF8"><circle cx="-64" cy="-70" r="46"/><circle cx="64" cy="-70" r="46"/><circle cx="0" cy="-78" r="58"/></g>
+<path d="M-18 -62a20 20 0 0 0 36 0" fill="none" stroke="#F0E2CF" stroke-width="9" stroke-linecap="round"/>
+<g fill="#FF9C8C"><ellipse cx="-92" cy="76" rx="27" ry="18"/><ellipse cx="92" cy="76" rx="27" ry="18"/></g>
+<path d="M-86 32Q-58 62 -30 32M30 32Q58 62 86 32" fill="none" stroke="#4A2F24" stroke-width="13" stroke-linecap="round"/>
+<path d="M-16 66Q0 58 16 66Q14 82 0 86Q-14 82 -16 66Z" fill="#4A2F24" stroke="#4A2F24" stroke-width="5" stroke-linejoin="round"/>
+<path d="M-22 98Q-11 112 0 98Q11 112 22 98" fill="none" stroke="#4A2F24" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="lamb-awake">
+<g fill="#FFFDF8"><circle cx="0" cy="-120" r="104"/><circle cx="-104" cy="-88" r="88"/><circle cx="104" cy="-88" r="88"/><circle cx="-162" cy="4" r="84"/><circle cx="162" cy="4" r="84"/><circle cx="-146" cy="104" r="84"/><circle cx="146" cy="104" r="84"/><rect x="-150" y="-80" width="300" height="300" rx="60"/></g>
+<path d="M-132 -118a26 26 0 0 1 44 -18M96 -134a26 26 0 0 1 40 24M-204 98a26 26 0 0 0 36 30M204 98a26 26 0 0 1 -36 30" fill="none" stroke="#F0E2CF" stroke-width="9" stroke-linecap="round"/>
+<g transform="translate(-196 6) rotate(-24)"><ellipse rx="74" ry="38" fill="#F7C6A8"/><ellipse cx="-4" cy="4" rx="46" ry="19" fill="#FF9C8C"/></g>
+<g transform="translate(196 6) rotate(24)"><ellipse rx="74" ry="38" fill="#F7C6A8"/><ellipse cx="4" cy="4" rx="46" ry="19" fill="#FF9C8C"/></g>
+<path d="M0 -84C86 -84 138 -30 138 44C138 116 78 150 0 150C-78 150 -138 116 -138 44C-138 -30 -86 -84 0 -84Z" fill="#F7C6A8"/>
+<g fill="#FFFDF8"><circle cx="-64" cy="-70" r="46"/><circle cx="64" cy="-70" r="46"/><circle cx="0" cy="-78" r="58"/></g>
+<path d="M-18 -62a20 20 0 0 0 36 0" fill="none" stroke="#F0E2CF" stroke-width="9" stroke-linecap="round"/>
+<g fill="#FF9C8C"><ellipse cx="-92" cy="76" rx="27" ry="18"/><ellipse cx="92" cy="76" rx="27" ry="18"/></g>
+<g fill="#4A2F24"><circle cx="-56" cy="38" r="17"/><circle cx="56" cy="38" r="17"/></g><g fill="#FFFDF8"><circle cx="-50" cy="31" r="6"/><circle cx="62" cy="31" r="6"/></g>
+<path d="M-16 66Q0 58 16 66Q14 82 0 86Q-14 82 -16 66Z" fill="#4A2F24" stroke="#4A2F24" stroke-width="5" stroke-linejoin="round"/>
+<path d="M-24 98Q0 106 24 98Q22 130 0 130Q-22 130 -24 98Z" fill="#C9503F" stroke="#4A2F24" stroke-width="7" stroke-linejoin="round"/>
+</g>
+<g id="baby-sleep">
+<g fill="#FFE2CF"><circle cx="-124" cy="18" r="26"/><circle cx="124" cy="18" r="26"/><path d="M0 -112C76 -112 128 -62 128 6C128 78 74 112 0 112C-74 112 -128 78 -128 6C-128 -62 -76 -112 0 -112Z"/></g>
+<g fill="#FF9C8C"><circle cx="-124" cy="20" r="11"/><circle cx="124" cy="20" r="11"/><ellipse cx="-82" cy="46" rx="23" ry="16"/><ellipse cx="82" cy="46" rx="23" ry="16"/></g>
+<path d="M-6 -84C-22 -116 -6 -150 22 -146C46 -142 44 -110 22 -110C10 -110 6 -122 14 -128" fill="none" stroke="#7A4B36" stroke-width="13" stroke-linecap="round"/>
+<path d="M-70 8Q-47 32 -24 8M24 8Q47 32 70 8" fill="none" stroke="#4A2F24" stroke-width="11" stroke-linecap="round"/><ellipse cx="0" cy="56" rx="38" ry="25" fill="#8FD6C0"/><circle cx="0" cy="58" r="17" fill="none" stroke="#4FA88E" stroke-width="9"/></g>
+<g id="baby-awake">
+<g fill="#FFE2CF"><circle cx="-124" cy="18" r="26"/><circle cx="124" cy="18" r="26"/><path d="M0 -112C76 -112 128 -62 128 6C128 78 74 112 0 112C-74 112 -128 78 -128 6C-128 -62 -76 -112 0 -112Z"/></g>
+<g fill="#FF9C8C"><circle cx="-124" cy="20" r="11"/><circle cx="124" cy="20" r="11"/><ellipse cx="-82" cy="46" rx="23" ry="16"/><ellipse cx="82" cy="46" rx="23" ry="16"/></g>
+<path d="M-6 -84C-22 -116 -6 -150 22 -146C46 -142 44 -110 22 -110C10 -110 6 -122 14 -128" fill="none" stroke="#7A4B36" stroke-width="13" stroke-linecap="round"/>
+<g fill="#4A2F24"><circle cx="-46" cy="10" r="14"/><circle cx="46" cy="10" r="14"/></g><g fill="#FFFDF8"><circle cx="-41" cy="4" r="5"/><circle cx="51" cy="4" r="5"/></g><path d="M-28 40Q0 50 28 40Q26 78 0 78Q-26 78 -28 40Z" fill="#C9503F" stroke="#4A2F24" stroke-width="7" stroke-linejoin="round"/></g>
+<g id="hoof"><path d="M-40 -30H40V-2A40 38 0 0 1 -40 -2Z" fill="#8F5F49"/><path d="M0 36V12" stroke="#4A2F24" stroke-width="7" stroke-linecap="round"/><path d="M-36 -18A26 26 0 0 1 -44 -62A34 34 0 0 1 0 -84A34 34 0 0 1 44 -62A26 26 0 0 1 36 -18A26 22 0 0 1 0 -12A26 22 0 0 1 -36 -18Z" fill="#FFFDF8" stroke="#F0E2CF" stroke-width="8" stroke-linejoin="round"/></g>
+<g id="note"><ellipse cx="0" cy="0" rx="26" ry="20" transform="rotate(-20)" fill="#FF8373"/><path d="M21 -4V-92Q30 -66 56 -56" fill="none" stroke="#FF8373" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g id="notes-pair"><g fill="#FF8373"><ellipse rx="25" ry="19" transform="rotate(-20)"/><ellipse rx="25" ry="19" transform="translate(84 -10) rotate(-20)"/></g><path d="M20 -4V-84L104 -96V-14" fill="none" stroke="#FF8373" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 -78L104 -90" stroke="#FF8373" stroke-width="24"/></g>
+<g id="star"><path d="M0 -40L12 -14L40 -11L19 8L25 36L0 22L-25 36L-19 8L-40 -11L-12 -14Z" fill="#FFD15C" stroke="#FFD15C" stroke-width="16" stroke-linejoin="round"/></g>
+<g id="cloud" fill="#FFFDF8"><circle cx="-60" cy="0" r="42"/><circle cx="0" cy="-26" r="58"/><circle cx="62" cy="-2" r="44"/><rect x="-60" y="-10" width="122" height="52"/></g>
+<g id="nightcap"><path d="M-116 -168C-108 -258 -40 -314 50 -308C142 -302 206 -250 226 -172C192 -222 156 -222 116 -168Z" fill="#8FD6C0"/>
+<path d="M-58 -254Q-30 -232 -26 -190M40 -292Q62 -256 56 -196" fill="none" stroke="#B9EBDC" stroke-width="16" stroke-linecap="round"/>
+<path d="M-116 -152Q0 -204 116 -152" fill="none" stroke="#4FA88E" stroke-width="44" stroke-linecap="round"/>
+<circle cx="228" cy="-156" r="32" fill="#FFD15C"/></g>
+<g id="beanie"><path d="M-108 -62C-112 -152 -58 -196 0 -196C58 -196 112 -152 108 -62Z" fill="#8FD6C0"/><path d="M-48 -164Q-60 -126 -56 -84M48 -164Q60 -126 56 -84M0 -182V-90" fill="none" stroke="#B9EBDC" stroke-width="13" stroke-linecap="round"/><path d="M-104 -56Q0 -98 104 -56" fill="none" stroke="#4FA88E" stroke-width="38" stroke-linecap="round"/><circle cx="0" cy="-204" r="27" fill="#FFFDF8"/></g>
+</defs>
+<rect width="2040" height="960" fill="#BFE0F5"/>
+<use href="#lamb-sleep" transform="translate(330 330) scale(1)"/>
+<use href="#lamb-awake" transform="translate(930 330) scale(1)"/>
+<use href="#baby-sleep" transform="translate(1430 250) scale(1)"/>
+<use href="#baby-awake" transform="translate(1830 250) scale(1)"/>
+<use href="#hoof" transform="translate(150 800) scale(1.2)"/>
+<use href="#note" transform="translate(330 820) scale(1.2)"/>
+<use href="#notes-pair" transform="translate(500 820) scale(1.2)"/>
+<use href="#star" transform="translate(760 770) scale(1.3)"/>
+<use href="#cloud" transform="translate(980 780) scale(1.2)"/>
+<use href="#nightcap" transform="translate(1300 1010) scale(0.95)"/>
+<use href="#beanie" transform="translate(1690 920) scale(1.0)"/>
+</svg>

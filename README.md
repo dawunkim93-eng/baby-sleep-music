@@ -94,6 +94,7 @@ scripts/setup_sfizz.sh
 docs/MOOD_GUIDELINES.md
 docs/UPLOAD_COPY.md
 docs/THEMES.md
+docs/DESIGN_GUIDE.md
 ```
 
 ## Notes
@@ -104,3 +105,4 @@ docs/THEMES.md
   setup script downloads them to `~/sfz/`.
 - See [docs/MOOD_GUIDELINES.md](docs/MOOD_GUIDELINES.md) for the calm-mood rules.
 - See [docs/UPLOAD_COPY.md](docs/UPLOAD_COPY.md) for YouTube description templates.
+- See [docs/DESIGN_GUIDE.md](docs/DESIGN_GUIDE.md) for the character, style and theme rules (Korean).

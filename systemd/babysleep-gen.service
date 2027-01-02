@@ -1,0 +1,14 @@
+[Unit]
+Description=PogunPiano auto episode generator
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/lucky/baby-sleep-music
+Environment=HOME=/home/lucky
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+ExecStart=/home/lucky/baby-sleep-music/venv/bin/python /home/lucky/baby-sleep-music/scripts/generate_episode.py --category auto
+Nice=10
+IOSchedulingClass=idle
+TimeoutStartSec=0

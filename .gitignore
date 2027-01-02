@@ -15,4 +15,7 @@ images/*
 !images/avatar_lullabymoon.png
 !images/thumb_starry-night.png
 !images/pogunpiano/
+!images/pogunpiano.png
 benchmarks/
+state/
+logs/

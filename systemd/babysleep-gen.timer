@@ -1,0 +1,10 @@
+[Unit]
+Description=PogunPiano twice-weekly episode generator (Tue/Fri 03:00)
+
+[Timer]
+OnCalendar=Tue,Fri 03:00
+Persistent=true
+RandomizedDelaySec=600
+
+[Install]
+WantedBy=timers.target

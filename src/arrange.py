@@ -65,7 +65,8 @@ def _add_cradle(midi, track, ch, seg_start, seg_end, symbol, bar_beats, rng,
 
 
 def arrange(tune, reps=2, tempo=None, transpose=0, intro=2, outro=2,
-            seed=1, out_path=None, soft=True, key_shift=None, tempo_exact=False):
+            seed=1, out_path=None, soft=True, key_shift=None, tempo_exact=False,
+            pad_out=None):
     rng = random.Random(seed)
     bar = tune.bar_beats
     meter = tune.meta.get("M", "4/4")
@@ -126,6 +127,23 @@ def arrange(tune, reps=2, tempo=None, transpose=0, intro=2, outro=2,
     out.parent.mkdir(parents=True, exist_ok=True)
     with open(out, "wb") as fh:
         midi.writeFile(fh)
+
+    # optional low warm-pad layer (separate MIDI, rendered with a GM pad)
+    if pad_out:
+        pad = MIDIFile(1)
+        pt, pch = 0, 0
+        pad.addTempo(pt, 0, tempo)
+        pad.addTimeSignature(pt, 0, num, den, 24, 8)
+        pad.addProgramChange(pt, pch, 0, 89)  # GM 89: Pad 2 (warm)
+        for s, e, sym in segments:
+            root = chordlib.bass_pitch(sym, 43) + key_shift
+            dur = max(0.6, e - s)
+            pad.addNote(pt, pch, root, s, dur, 40)
+            pad.addNote(pt, pch, root + 7, s, dur, 32)
+        pad_out = Path(pad_out)
+        pad_out.parent.mkdir(parents=True, exist_ok=True)
+        with open(pad_out, "wb") as fh:
+            pad.writeFile(fh)
     seconds = total * 60.0 / tempo
     print(f"[arrange] {out}  {total:.0f} beats, {seconds/60:.1f} min, "
           f"tempo={tempo}, soft={soft}")
@@ -146,12 +164,13 @@ def main():
     ap.add_argument("--key-shift", type=int, default=None,
                     help="semitones to transpose melody+chords")
     ap.add_argument("--tempo-exact", action="store_true", help="use --tempo as-is")
+    ap.add_argument("--pad-midi", default=None, help="write a low pad MIDI here")
     args = ap.parse_args()
     tune = abclib.parse_file(args.abc)
     arrange(tune, reps=args.reps, tempo=args.tempo, transpose=args.transpose,
             intro=args.intro, outro=args.outro, seed=args.seed,
             out_path=args.out, soft=not args.bright, key_shift=args.key_shift,
-            tempo_exact=args.tempo_exact)
+            tempo_exact=args.tempo_exact, pad_out=args.pad_midi)
 
 
 if __name__ == "__main__":

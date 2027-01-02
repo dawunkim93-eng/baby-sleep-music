@@ -25,6 +25,12 @@ CHORD_BASE = 60
 BASS_BASE = 48          # left hand around C3
 CRADLE = [0, 2, 1, 2]   # root, fifth, third, fifth
 
+# reference-style quarter-note bass (indices into [root, third, fifth])
+BASS_PATTERNS = {
+    4: [[0, 0, 0, 2], [0, 0, 0, 2], [0, 0, 2, 0], [0, 1, 2, 0]],
+    3: [[0, 0, 2], [0, 0, 2], [0, 0, 0], [0, 1, 2]],
+}
+
 # velocity ranges
 MEL_VEL = (20, 34)
 LH_VEL = (10, 22)
@@ -42,6 +48,28 @@ def _add_note(midi, track, ch, pitch, start, dur, vel, rng, jitter=0.004, vj=2):
     t = max(0.0, start + rng.uniform(-jitter, jitter))
     v = int(max(1, min(127, vel + rng.randint(-vj, vj))))
     midi.addNote(track, ch, int(pitch), t, max(0.1, dur), v)
+
+
+def _add_bass_quarter(midi, track, ch, seg_start, seg_end, symbol, bar_beats,
+                      rng, key_shift=0):
+    """Sparse quarter-note bass, repeating the root; patterns rotate every 4 bars."""
+    tones = [p + key_shift for p in chordlib.chord_pitches(symbol, BASS_BASE)]
+    n_beats = int(round(bar_beats))
+    pats = BASS_PATTERNS[3 if n_beats == 3 else 4]
+    b = seg_start
+    while b < seg_end - 1e-6:
+        bar_index = int(round(b / bar_beats))
+        pat = pats[(bar_index // 4) % len(pats)]
+        for i in range(n_beats):
+            t = b + i
+            if t >= seg_end - 1e-6:
+                continue
+            pitch = tones[pat[i % len(pat)] % len(tones)]
+            vel = rng.randint(*LH_VEL)
+            if i == 0:
+                vel = min(LH_VEL[1], vel + 4)
+            _add_note(midi, track, ch, pitch, t, 0.6, vel, rng)
+        b += bar_beats
 
 
 def _add_cradle(midi, track, ch, seg_start, seg_end, symbol, bar_beats, rng,
@@ -66,7 +94,7 @@ def _add_cradle(midi, track, ch, seg_start, seg_end, symbol, bar_beats, rng,
 
 def arrange(tune, reps=2, tempo=None, transpose=0, intro=2, outro=2,
             seed=1, out_path=None, soft=True, key_shift=None, tempo_exact=False,
-            pad_out=None):
+            pad_out=None, bass_style="quarter"):
     rng = random.Random(seed)
     bar = tune.bar_beats
     meter = tune.meta.get("M", "4/4")
@@ -107,7 +135,10 @@ def arrange(tune, reps=2, tempo=None, transpose=0, intro=2, outro=2,
     segments.append((outro_start, outro_start + outro * bar, tonic))
 
     for s, e, sym in segments:
-        _add_cradle(midi, track, ch, s, e, sym, bar, rng, key_shift)
+        if bass_style == "cradle":
+            _add_cradle(midi, track, ch, s, e, sym, bar, rng, key_shift)
+        else:
+            _add_bass_quarter(midi, track, ch, s, e, sym, bar, rng, key_shift)
         # long sustain pedal, re-pedalled at each chord segment (both channels)
         for c in (ch, mel_ch):
             midi.addControllerEvent(track, c, s + 0.02, 64, 0)
@@ -172,12 +203,14 @@ def main():
                     help="semitones to transpose melody+chords")
     ap.add_argument("--tempo-exact", action="store_true", help="use --tempo as-is")
     ap.add_argument("--pad-midi", default=None, help="write a low pad MIDI here")
+    ap.add_argument("--bass", choices=["quarter", "cradle"], default="quarter")
     args = ap.parse_args()
     tune = abclib.parse_file(args.abc)
     arrange(tune, reps=args.reps, tempo=args.tempo, transpose=args.transpose,
             intro=args.intro, outro=args.outro, seed=args.seed,
             out_path=args.out, soft=not args.bright, key_shift=args.key_shift,
-            tempo_exact=args.tempo_exact, pad_out=args.pad_midi)
+            tempo_exact=args.tempo_exact, pad_out=args.pad_midi,
+            bass_style=args.bass)
 
 
 if __name__ == "__main__":

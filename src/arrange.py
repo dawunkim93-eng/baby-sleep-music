@@ -95,7 +95,8 @@ def _add_cradle(midi, track, ch, seg_start, seg_end, symbol, bar_beats, rng,
 
 def arrange(tune, reps=2, tempo=None, transpose=0, intro=2, outro=2,
             seed=1, out_path=None, soft=True, key_shift=None, tempo_exact=False,
-            pad_out=None, bass_style="quarter", expressiveness=1.0):
+            pad_out=None, bass_style="quarter", expressiveness=1.0,
+            rhythm_variation=0.0):
     rng = random.Random(seed)
     bar = tune.bar_beats
     meter = tune.meta.get("M", "4/4")
@@ -146,13 +147,25 @@ def arrange(tune, reps=2, tempo=None, transpose=0, intro=2, outro=2,
             midi.addControllerEvent(track, c, s + 0.05, 64, 127)
             midi.addControllerEvent(track, c, max(s + 0.2, e - 0.06), 64, 0)
 
-    # melody: monophonic legato with phrase dynamics + light grace notes
+    # melody: legato + phrase dynamics + grace notes + optional rhythm variation
     phrase_len = 4.0 * bar
     allowed = {(s + key_shift) % 12 for s in (0, 2, 4, 5, 7, 9, 11)}
+
+    def _passing_tone(p, nxt):
+        lo, hi = min(p, nxt), max(p, nxt)
+        cands = [c for c in range(lo + 1, hi) if c % 12 in allowed]
+        if cands:
+            return min(cands, key=lambda c: abs(c - (p + (2 if nxt > p else -2))))
+        for c in (p + 2, p - 2):
+            if c % 12 in allowed and c != p:
+                return c
+        return None
+
     for rep in range(reps):
         base = body_start + rep * tune_total
         rep_notes = [(base + st, dur, pitch + transpose + key_shift)
                      for st, dur, pitch in tune.notes]
+        events = []
         for i, (st, dur, pitch) in enumerate(rep_notes):
             if i + 1 < len(rep_notes):
                 nst, _, npitch = rep_notes[i + 1]
@@ -161,6 +174,20 @@ def arrange(tune, reps=2, tempo=None, transpose=0, intro=2, outro=2,
                     dur = max(dur, gap + 0.02)
                 else:
                     dur = max(dur, gap - 0.01)
+            shifted = st
+            if rhythm_variation > 0 and abs((st % 1.0) - 0.5) < 0.08:
+                shifted = st + 0.07 * rhythm_variation
+            if (rhythm_variation > 0 and dur >= 1.0 and i + 1 < len(rep_notes)
+                    and (rep_notes[i + 1][0] - st) >= 1.0
+                    and rng.random() < 0.12 * rhythm_variation):
+                pp = _passing_tone(pitch, rep_notes[i + 1][2])
+                if pp is not None:
+                    events.append((shifted, 0.5, pitch))
+                    events.append((shifted + 0.5, 0.5, pp))
+                    continue
+            events.append((shifted, dur, pitch))
+
+        for i, (st, dur, pitch) in enumerate(events):
             local = st - base
             ppos = (local % phrase_len) / phrase_len if phrase_len else 0.0
             arc = math.sin(math.pi * ppos)
@@ -170,7 +197,7 @@ def arrange(tune, reps=2, tempo=None, transpose=0, intro=2, outro=2,
             vel = max(12, min(64, vel))
             _add_note(midi, track, mel_ch, pitch, st, dur, vel, rng)
             if i > 0 and rng.random() < 0.12 * expressiveness:
-                prev_pitch = rep_notes[i - 1][2]
+                prev_pitch = events[i - 1][2]
                 g = None
                 for c in (pitch - 2, pitch + 2, pitch - 1, pitch + 1):
                     if c != prev_pitch and c != pitch and c % 12 in allowed:
@@ -224,13 +251,15 @@ def main():
     ap.add_argument("--pad-midi", default=None, help="write a low pad MIDI here")
     ap.add_argument("--bass", choices=["quarter", "cradle"], default="quarter")
     ap.add_argument("--expressiveness", type=float, default=1.0)
+    ap.add_argument("--rhythm", type=float, default=0.0)
     args = ap.parse_args()
     tune = abclib.parse_file(args.abc)
     arrange(tune, reps=args.reps, tempo=args.tempo, transpose=args.transpose,
             intro=args.intro, outro=args.outro, seed=args.seed,
             out_path=args.out, soft=not args.bright, key_shift=args.key_shift,
             tempo_exact=args.tempo_exact, pad_out=args.pad_midi,
-            bass_style=args.bass, expressiveness=args.expressiveness)
+            bass_style=args.bass, expressiveness=args.expressiveness,
+            rhythm_variation=args.rhythm)
 
 
 if __name__ == "__main__":

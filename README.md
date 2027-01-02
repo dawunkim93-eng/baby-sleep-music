@@ -2,9 +2,10 @@
 
 Procedural baby-sleep piano music and long YouTube videos. The main pipeline
 arranges public-domain lullabies (written in ABC notation) into calm piano
-pieces, generates original lullabies from an 8-bar template, renders them with
-the **Salamander Grand Piano** (Yamaha C5) through **sfizz**, and stitches a
-crossfaded 60-minute medley with a minimal black cover.
+pieces and builds each episode from **12 key/register/dynamics/rhythm
+variations of four familiar tunes** (no original compositions), renders them
+with the **Salamander Grand Piano** (Yamaha C5) through **sfizz**, and stitches
+a crossfaded long medley with a minimal black cover.
 
 ## Download
 

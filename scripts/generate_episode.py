@@ -119,19 +119,24 @@ def generate(category="sleep", theme_slug=None, minutes=None, date=None,
     TRACKS.mkdir(parents=True, exist_ok=True)
     idx = st["next_index"]
 
-    # --- music: arrangements only (familiar tunes), key/register variants ---
+    # --- music: arrangements only, 4 tunes x 3 variations = 12 tracks ---
+    profiles = [
+        dict(shift=tone_shift, trans=0, expr=0.7, bass="quarter", rhythm=0.0),
+        dict(shift=tone_shift - 3, trans=12, expr=1.0, bass="quarter", rhythm=0.0),
+        dict(shift=tone_shift - 1, trans=0, expr=0.85, bass="cradle", rhythm=0.5),
+    ]
     tracks = []
-    for v in range(2):
+    for v, prof in enumerate(profiles):
         for ti, name in enumerate(ARRANGEMENTS):
-            shift = tone_shift + (0 if v == 0 else -3) + ((idx + ti) % 2)
-            trans = 0 if v == 0 else 12
+            shift = prof["shift"] + ((idx + ti) % 2)
             tune = abclib.parse_file(str(ROOT / "tunes" / f"{name}.abc"))
             mid = MIDI / f"ep_{name}_v{v}.mid"
             pad_path = str(mid.with_suffix(".pad.mid")) if pad else None
-            midi = arrange.arrange(tune, reps=reps, transpose=trans,
+            midi = arrange.arrange(tune, reps=reps, transpose=prof["trans"],
                                    out_path=str(mid), key_shift=shift,
-                                   pad_out=pad_path,
-                                   expressiveness=0.7 if v == 0 else 1.0)
+                                   pad_out=pad_path, bass_style=prof["bass"],
+                                   expressiveness=prof["expr"],
+                                   rhythm_variation=prof["rhythm"])
             wav = TRACKS / f"{name}_v{v}.wav"
             render_track.render_track(midi, wav, pad_midi=pad_path)
             tracks.append((wav, f"{name} v{v + 1}"))
@@ -141,7 +146,7 @@ def generate(category="sleep", theme_slug=None, minutes=None, date=None,
     # --- diversity selection (keep the most varied 8) ---
     try:
         import select_library
-        chosen, (smean, smax) = select_library.select(playlist, 8)
+        chosen, (smean, smax) = select_library.select(playlist, min(12, len(playlist)))
         playlist = chosen
         print(f"[select] {len(playlist)} tracks mean={smean:.3f} max={smax:.3f}")
     except Exception as e:  # noqa: BLE001

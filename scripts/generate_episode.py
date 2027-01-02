@@ -109,7 +109,7 @@ def _write_upload(directory, title, category, theme_slug, timestamps, program_se
 
 
 def generate(category="sleep", theme_slug=None, minutes=None, date=None,
-             no_release=False, pad=False, reps=0):
+             no_release=False, pad=False, reps=0, thumb=None):
     st = _load_state()
     if theme_slug is None:
         theme_slug = THEME_ORDER[st["next_index"] % len(THEME_ORDER)]
@@ -167,7 +167,7 @@ def generate(category="sleep", theme_slug=None, minutes=None, date=None,
     # --- medley + thumbnail + video ---
     medley_wav = ROOT / "output" / f"medley_{slug}.wav"
     medley.build_medley(playlist, medley_wav, minutes=minutes, xfade=2.5)
-    thumb_src = ROOT / "images" / "pogunpiano" / cfg["thumb"]
+    thumb_src = Path(thumb) if thumb else ROOT / "images" / "pogunpiano" / cfg["thumb"]
     thumb = outdir / "thumbnail.png"
     thumb.write_bytes(thumb_src.read_bytes())
 
@@ -216,9 +216,10 @@ def main():
     ap.add_argument("--no-release", action="store_true")
     ap.add_argument("--pad", action="store_true", help="add low warm-pad layer")
     ap.add_argument("--reps", type=int, default=0, help="0 = auto by category")
+    ap.add_argument("--thumb", default=None, help="override thumbnail image path")
     args = ap.parse_args()
     generate(args.category, args.theme, args.minutes, args.date,
-             args.no_release, args.pad, args.reps)
+             args.no_release, args.pad, args.reps, args.thumb)
 
 
 if __name__ == "__main__":

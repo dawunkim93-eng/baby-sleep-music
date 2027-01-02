@@ -60,7 +60,7 @@ def _add_cradle(midi, track, ch, seg_start, seg_end, symbol, bar_beats, rng,
             vel = rng.randint(*LH_VEL)
             if i == 0:              # gentle emphasis on the root
                 vel = min(LH_VEL[1], vel + 4)
-            _add_note(midi, track, ch, pitch, t, 1.05, vel, rng)
+            _add_note(midi, track, ch, pitch, t, 0.45, vel, rng)
         b += bar_beats
 
 
@@ -91,9 +91,11 @@ def arrange(tune, reps=2, tempo=None, transpose=0, intro=2, outro=2,
 
     midi = MIDIFile(1)
     track, ch = 0, 0
+    mel_ch = 1  # separate channel so melody/accompaniment can share pitches
     midi.addTempo(track, 0, tempo)
     midi.addTimeSignature(track, 0, num, den, 24, 8)
     midi.addProgramChange(track, ch, 0, 0)
+    midi.addProgramChange(track, mel_ch, 0, 0)
 
     segments = [(0.0, intro_beats, tonic)]
     for rep in range(reps):
@@ -106,10 +108,11 @@ def arrange(tune, reps=2, tempo=None, transpose=0, intro=2, outro=2,
 
     for s, e, sym in segments:
         _add_cradle(midi, track, ch, s, e, sym, bar, rng, key_shift)
-        # long sustain pedal, re-pedalled at each chord segment
-        midi.addControllerEvent(track, ch, s + 0.02, 64, 0)
-        midi.addControllerEvent(track, ch, s + 0.05, 64, 127)
-        midi.addControllerEvent(track, ch, max(s + 0.2, e - 0.06), 64, 0)
+        # long sustain pedal, re-pedalled at each chord segment (both channels)
+        for c in (ch, mel_ch):
+            midi.addControllerEvent(track, c, s + 0.02, 64, 0)
+            midi.addControllerEvent(track, c, s + 0.05, 64, 127)
+            midi.addControllerEvent(track, c, max(s + 0.2, e - 0.06), 64, 0)
 
     # melody: monophonic, legato (connected to the next note)
     for rep in range(reps):
@@ -118,10 +121,14 @@ def arrange(tune, reps=2, tempo=None, transpose=0, intro=2, outro=2,
                      for st, dur, pitch in tune.notes]
         for i, (st, dur, pitch) in enumerate(rep_notes):
             if i + 1 < len(rep_notes):
-                gap = rep_notes[i + 1][0] - st
-                dur = max(dur, gap + 0.02)
+                nst, _, npitch = rep_notes[i + 1]
+                gap = nst - st
+                if npitch != pitch:
+                    dur = max(dur, gap + 0.02)
+                else:
+                    dur = max(dur, gap - 0.01)
             vel = rng.randint(*MEL_VEL)
-            _add_note(midi, track, ch, pitch, st, dur, vel, rng)
+            _add_note(midi, track, mel_ch, pitch, st, dur, vel, rng)
 
     out = Path(out_path) if out_path else MIDI_DIR / f"{tune.name}.mid"
     out.parent.mkdir(parents=True, exist_ok=True)

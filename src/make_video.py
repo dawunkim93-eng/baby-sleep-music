@@ -57,6 +57,9 @@ def make_video(wav_path, image_path, out_path=None, minutes=60, fps=5, fade=5,
                   "loudnorm=I=-18:TP=-1.5:LRA=9"),
         "dull3": ("highpass=f=30,highshelf=g=-10:f=1500,lowpass=f=3500,",
                   "loudnorm=I=-18:TP=-1.5:LRA=9"),
+        "reference": ("highpass=f=30,lowshelf=g=4:f=200,lowpass=f=3000,"
+                      "stereotools=slev=0.6,",
+                      "loudnorm=I=-14.5:TP=-1.0:LRA=7"),
     }
     eq, lufs = tones.get(tone, tones["soft"])
     af = (
@@ -123,7 +126,8 @@ def main():
     ap.add_argument("--fps", type=int, default=5)
     ap.add_argument("--second-image", default=None)
     ap.add_argument("--switch-seconds", type=int, default=300)
-    ap.add_argument("--tone", choices=["soft", "bright", "dull1", "dull2", "dull3"],
+    ap.add_argument("--tone",
+                    choices=["soft", "bright", "dull1", "dull2", "dull3", "reference"],
                     default="soft")
     args = ap.parse_args()
     make_video(args.wav, args.image, args.out, args.minutes, args.fps,

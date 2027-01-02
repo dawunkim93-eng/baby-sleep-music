@@ -1,7 +1,7 @@
 # 2027-W01 · 별빛 밤 (Starry Night)
 
 - 테마: 별빛 밤
-- 영상: `lullabymoon_medley_60min.mp4` (v5, 60분, 느린 템포·D3 둔한 톤)
+- 영상: `lullabymoon_medley_60min.mp4` (v6, 60분, 레퍼런스 톤: 템포 60–72·-14.5 LUFS·스테레오 축소)
 - 썸네일: `thumbnail.png`
 - 업로드용 텍스트: `upload.txt` (제목·설명·태그·해시태그)
 - 업로드: 화요일 예약 (아동용 콘텐츠)
@@ -25,14 +25,14 @@ Gentle piano lullabies under a starry sky.
 
 ⏱ 타임스탬프
 00:00 작은 별
-02:03 창작 자장가 1
-04:05 브람스 자장가
-06:03 창작 자장가 2
-08:02 슈베르트 자장가
-09:36 창작 자장가 3
-11:34 플리스 자장가
-13:50 창작 자장가 4
-(약 15:51부터 같은 순서로 반복)
+01:31 창작 자장가 1
+03:11 브람스 자장가
+04:44 창작 자장가 2
+06:20 슈베르트 자장가
+07:38 창작 자장가 3
+09:11 플리스 자장가
+11:02 창작 자장가 4
+(약 12:35부터 같은 순서로 반복)
 
 📌 원곡은 퍼블릭 도메인 자장가이며, 편곡·연주·녹음은 Lullaby Moon의 창작물입니다.
 Source melodies are public domain; arrangements and recordings are our own.

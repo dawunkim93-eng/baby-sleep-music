@@ -64,7 +64,7 @@ def _add_cradle(midi, track, ch, seg_start, seg_end, symbol, bar_beats, rng,
         b += bar_beats
 
 
-def arrange(tune, reps=2, tempo=None, transpose=12, intro=2, outro=2,
+def arrange(tune, reps=2, tempo=None, transpose=0, intro=2, outro=2,
             seed=1, out_path=None, soft=True, key_shift=None, tempo_exact=False):
     rng = random.Random(seed)
     bar = tune.bar_beats
@@ -75,7 +75,7 @@ def arrange(tune, reps=2, tempo=None, transpose=12, intro=2, outro=2,
     if tempo_exact:
         tempo = max(40, min(100, int(round(tempo))))
     elif soft:
-        tempo = max(50, min(54, int(round(tempo)) - 12))
+        tempo = max(60, min(76, int(round(tempo))))
     else:
         tempo = max(58, min(74, int(round(tempo))))
     if key_shift is None:
@@ -137,7 +137,7 @@ def main():
     ap.add_argument("abc")
     ap.add_argument("--reps", type=int, default=2)
     ap.add_argument("--tempo", type=int, default=None)
-    ap.add_argument("--transpose", type=int, default=12)
+    ap.add_argument("--transpose", type=int, default=0)
     ap.add_argument("--intro", type=int, default=2)
     ap.add_argument("--outro", type=int, default=2)
     ap.add_argument("--seed", type=int, default=1)

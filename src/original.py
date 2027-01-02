@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Generate original lullabies from the 8-bar template (I I V I / IV I V I),
-inspired by the style of the bundled public-domain lullabies."""
+"""Generate original lullabies from multiple templates (progression, meter,
+key, rhythm) so episodes are diverse rather than near-identical."""
 import argparse
 import random
 from pathlib import Path
@@ -8,73 +8,79 @@ from pathlib import Path
 import abclib
 import arrange
 import chords as chordlib
+import templates as tpl
 
 ROOT = Path(__file__).resolve().parent.parent
 MIDI_DIR = ROOT / "midi"
 
-TEMPLATE_CHORDS = ["C", "C", "G7", "C", "F", "C", "G7", "C"]
 SCALE_PCS = [0, 2, 4, 5, 7, 9, 11]
-
-RHYTHMS = [
-    [(0.0, 1.0), (1.0, 1.0), (2.0, 1.0)],
-    [(0.0, 2.0), (2.0, 1.0)],
-    [(0.0, 1.5), (1.5, 1.5)],
-    [(0.0, 1.0), (1.0, 0.5), (1.5, 0.5), (2.0, 1.0)],
-]
-
-BAR = 3.0
+MEL_BASE = 60
+MEL_LO, MEL_HI = 58, 84
 
 
 def _scale_pitches():
-    return [p for p in range(69, 88) if p % 12 in SCALE_PCS]
+    return [p for p in range(MEL_LO, MEL_HI + 1) if p % 12 in SCALE_PCS]
 
 
-def generate(seed=1, name=None, tempo=66, reps=2):
+def generate(seed=1, name=None, tempo=None, reps=2, template_index=None,
+             key_shift=None):
     rng = random.Random(seed)
-    name = name or f"original_{seed:02d}"
-    rhythm = rng.choice(RHYTHMS)
+    ti = template_index if template_index is not None else seed
+    t = tpl.template(ti)
+    name = name or f"original_{t['name']}_{seed:02d}"
+    bar = tpl.bar_beats(t["meter"])
+    chords_prog = t["progression"]
+    rhythm = rng.choice(tpl.RHYTHMS[3 if bar == 3 else 4])
     pool = _scale_pitches()
+    tempo = tempo or t["tempo"]
+    if key_shift is None:
+        key_shift = t["key_shift"]
 
     notes = []
-    prev = rng.choice([72, 76, 79])
-    for b, sym in enumerate(TEMPLATE_CHORDS):
-        tones = chordlib.chord_pitches(sym, 72)
+    prev = rng.choice([64, 67, 69])
+    for b, sym in enumerate(chords_prog):
+        tones = [p for p in chordlib.chord_pitches(sym, MEL_BASE) if MEL_LO <= p <= MEL_HI]
+        if not tones:
+            tones = chordlib.chord_pitches(sym, MEL_BASE)
         for pos, dur in rhythm:
-            if pos == 0 or pos == 2.0:      # strong beats -> chord tone
+            if pos in (0.0, 2.0):
                 pitch = min(tones, key=lambda p: abs(p - prev))
-            else:                            # weak beats -> stepwise scale
+            else:
                 target = prev + rng.choice([-2, -1, 1, 2])
                 pitch = min(pool, key=lambda p: (abs(p - target), abs(p - prev)))
-            while pitch > 86:
+            while pitch > MEL_HI:
                 pitch -= 12
-            while pitch < 69:
+            while pitch < MEL_LO:
                 pitch += 12
-            notes.append((b * BAR + pos, dur, pitch))
+            notes.append((b * bar + pos, dur, pitch))
             prev = pitch
 
-    # resolve the final note to the tonic (C)
+    # resolve final note to the tonic C
     st, dur, _ = notes[-1]
-    notes[-1] = (st, dur, 72 if abs(72 - prev) <= abs(84 - prev) else 84)
+    notes[-1] = (st, dur, 60 if abs(60 - prev) <= abs(72 - prev) else 72)
 
-    tune = abclib.Tune(name=name, meta={"M": "3/4", "quarter_bpm": tempo})
-    tune.bar_beats = BAR
-    tune.total_beats = BAR * len(TEMPLATE_CHORDS)
-    tune.bar_sums = [BAR] * len(TEMPLATE_CHORDS)
-    tune.chords = [(i * BAR, sym) for i, sym in enumerate(TEMPLATE_CHORDS)]
+    tune = abclib.Tune(name=name, meta={"M": t["meter"], "quarter_bpm": tempo})
+    tune.bar_beats = bar
+    tune.total_beats = bar * len(chords_prog)
+    tune.bar_sums = [bar] * len(chords_prog)
+    tune.chords = [(i * bar, sym) for i, sym in enumerate(chords_prog)]
     tune.notes = notes
 
     return arrange.arrange(tune, reps=reps, tempo=tempo, transpose=0,
-                           intro=2, outro=2, seed=seed)
+                           intro=2, outro=2, seed=seed, key_shift=key_shift)
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Generate an original template lullaby")
+    ap = argparse.ArgumentParser(description="Generate a diverse original lullaby")
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--name", default=None)
-    ap.add_argument("--tempo", type=int, default=66)
+    ap.add_argument("--tempo", type=int, default=None)
     ap.add_argument("--reps", type=int, default=2)
+    ap.add_argument("--template", type=int, default=None)
+    ap.add_argument("--key-shift", type=int, default=None)
     args = ap.parse_args()
-    generate(args.seed, args.name, args.tempo, args.reps)
+    generate(args.seed, args.name, args.tempo, args.reps,
+             args.template, args.key_shift)
 
 
 if __name__ == "__main__":

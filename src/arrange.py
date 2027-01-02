@@ -27,9 +27,10 @@ BASS_BASE = 48          # left hand around C3
 CRADLE = [0, 2, 1, 2]   # root, fifth, third, fifth
 
 # reference-style quarter-note bass (indices into [root, third, fifth])
+# indices into [root, third, fifth, root+12]; mixes repeats and octave/fifth
 BASS_PATTERNS = {
-    4: [[0, 0, 0, 2], [0, 0, 0, 2], [0, 0, 2, 0], [0, 1, 2, 0]],
-    3: [[0, 0, 2], [0, 0, 2], [0, 0, 0], [0, 1, 2]],
+    4: [[0, 0, 0, 2], [0, 3, 2, 3], [0, 2, 3, 2], [0, 0, 3, 0]],
+    3: [[0, 0, 2], [0, 3, 2], [0, 2, 3], [0, 0, 0]],
 }
 
 # velocity ranges
@@ -54,7 +55,10 @@ def _add_note(midi, track, ch, pitch, start, dur, vel, rng, jitter=0.004, vj=2):
 def _add_bass_quarter(midi, track, ch, seg_start, seg_end, symbol, bar_beats,
                       rng, key_shift=0):
     """Sparse quarter-note bass, repeating the root; patterns rotate every 4 bars."""
-    tones = [p + key_shift for p in chordlib.chord_pitches(symbol, BASS_BASE)]
+    base = chordlib.chord_pitches(symbol, BASS_BASE)
+    root, third, fifth = base[0], base[1], base[2]
+    tones = [root + key_shift, third + key_shift, fifth + key_shift,
+             root + 12 + key_shift]
     n_beats = int(round(bar_beats))
     pats = BASS_PATTERNS[3 if n_beats == 3 else 4]
     b = seg_start
@@ -179,7 +183,7 @@ def arrange(tune, reps=2, tempo=None, transpose=0, intro=2, outro=2,
                 shifted = st + 0.07 * rhythm_variation
             if (rhythm_variation > 0 and dur >= 1.0 and i + 1 < len(rep_notes)
                     and (rep_notes[i + 1][0] - st) >= 1.0
-                    and rng.random() < 0.12 * rhythm_variation):
+                    and rng.random() < 0.25 * rhythm_variation):
                 pp = _passing_tone(pitch, rep_notes[i + 1][2])
                 if pp is not None:
                     events.append((shifted, 0.5, pitch))
@@ -191,12 +195,12 @@ def arrange(tune, reps=2, tempo=None, transpose=0, intro=2, outro=2,
             local = st - base
             ppos = (local % phrase_len) / phrase_len if phrase_len else 0.0
             arc = math.sin(math.pi * ppos)
-            vel = rng.randint(16, 38) + int(20 * expressiveness * arc)
+            vel = rng.randint(16, 40) + int(24 * expressiveness * arc)
             if ppos < 0.08:
-                vel += int(8 * expressiveness)
-            vel = max(12, min(64, vel))
+                vel += int(10 * expressiveness)
+            vel = max(12, min(72, vel))
             _add_note(midi, track, mel_ch, pitch, st, dur, vel, rng)
-            if i > 0 and rng.random() < 0.12 * expressiveness:
+            if i > 0 and rng.random() < 0.18 * expressiveness:
                 prev_pitch = events[i - 1][2]
                 g = None
                 for c in (pitch - 2, pitch + 2, pitch - 1, pitch + 1):

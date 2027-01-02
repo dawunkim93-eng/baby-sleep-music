@@ -88,6 +88,7 @@ src/
   avatar.py      # cute sleeping-crescent channel avatar
   themes.py      # 8-week theme rotation metadata
   theme_thumb.py # themed thumbnail (sky + mascot + title)
+  lamb_thumb.py  # style A thumbnail from docs/DESIGN_GUIDE.md (lamb + baby)
 tunes/           # public-domain scores in ABC
 content/         # per-video thumbnail + description + meta
 scripts/setup_sfizz.sh

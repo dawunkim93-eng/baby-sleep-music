@@ -274,6 +274,13 @@ Keep the bottom-right corner free of faces. No text, no letters, no logo.
 | 프로필, 배너, 상황별 썸네일 (현재 스타일) | `images/pogunpiano/` |
 | 시안 | `images/pogunpiano/concepts/<기호>_<이름>/` |
 | 캐릭터 원본과 모음 그림 | `images/pogunpiano/characters.svg`, `character_sheet.png` |
+| 스크립트가 쓰는 캐릭터 조각 (배경 투명) | `images/pogunpiano/parts/` |
+
+`src/lamb_thumb.py`는 스타일 A의 별빛 배경으로 썸네일을 만듭니다. 제목과 윗줄만 바꿀 수 있고, 결과는 `output/`에 저장됩니다.
+
+```bash
+python src/lamb_thumb.py --title1 별빛 --title2 자장가 --top "3시간 아기 수면 피아노"
+```
 
 `src/theme_thumb.py`와 `src/avatar.py`는 예전 달 캐릭터를 그리는 스크립트라 이 가이드와 맞지 않습니다.
 

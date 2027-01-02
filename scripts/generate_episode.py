@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-import original  # noqa: E402
+
 import arrange  # noqa: E402
 import abclib  # noqa: E402
 import medley  # noqa: E402
@@ -119,33 +119,26 @@ def generate(category="sleep", theme_slug=None, minutes=None, date=None,
     TRACKS.mkdir(parents=True, exist_ok=True)
     idx = st["next_index"]
 
-    # --- music: 2 rotating arrangements + 8 diverse originals ---
-    picks = [ARRANGEMENTS[(idx * 2 + k) % len(ARRANGEMENTS)] for k in range(2)]
+    # --- music: arrangements only (familiar tunes), key/register variants ---
     tracks = []
-    for j, name in enumerate(picks):
-        # tone_shift warms the whole episode; the two arrangements differ in key
-        arr_shift = tone_shift + (0 if (idx + j) % 2 == 0 else -3)
-        tune = abclib.parse_file(str(ROOT / "tunes" / f"{name}.abc"))
-        midi = arrange.arrange(tune, reps=reps, out_path=str(MIDI / f"ep_{name}.mid"),
-                               key_shift=arr_shift,
-                               pad_out=str(MIDI / f"ep_{name}_pad.mid") if pad else None)
-        wav = TRACKS / f"{name}_arr.wav"
-        render_track.render_track(midi, wav,
-                                  pad_midi=str(MIDI / f"ep_{name}_pad.mid") if pad else None)
-        tracks.append((wav, name))
-    for i in range(8):
-        mid = original.generate(seed=idx * 8 + i + 1,
-                                template_index=(idx * 3 + i),
-                                reps=reps, key_offset=tone_shift,
-                                pad_out=str(MIDI / f"ep_orig_{i}.mid") if pad else None)
-        wav = TRACKS / f"orig_{i:02d}.wav"
-        render_track.render_track(mid, wav,
-                                  pad_midi=str(MIDI / f"ep_orig_{i}.mid") if pad else None)
-        tracks.append((wav, f"original {i + 1}"))
+    for v in range(2):
+        for ti, name in enumerate(ARRANGEMENTS):
+            shift = tone_shift + (0 if v == 0 else -3) + ((idx + ti) % 2)
+            trans = 0 if v == 0 else 12
+            tune = abclib.parse_file(str(ROOT / "tunes" / f"{name}.abc"))
+            mid = MIDI / f"ep_{name}_v{v}.mid"
+            pad_path = str(mid.with_suffix(".pad.mid")) if pad else None
+            midi = arrange.arrange(tune, reps=reps, transpose=trans,
+                                   out_path=str(mid), key_shift=shift,
+                                   pad_out=pad_path,
+                                   expressiveness=0.7 if v == 0 else 1.0)
+            wav = TRACKS / f"{name}_v{v}.wav"
+            render_track.render_track(midi, wav, pad_midi=pad_path)
+            tracks.append((wav, f"{name} v{v + 1}"))
 
     playlist = [str(w) for w, _ in tracks]
 
-    # --- diversity selection: keep the most varied 8 of 10 ---
+    # --- diversity selection (keep the most varied 8) ---
     try:
         import select_library
         chosen, (smean, smax) = select_library.select(playlist, 8)

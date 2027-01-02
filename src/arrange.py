@@ -6,6 +6,7 @@ left-hand root-fifth-third-fifth broken chords ("do-sol-mi-sol"), long sustain
 pedal, slow steady tempo. The left hand stays low around C3 for a warm cradle.
 """
 import argparse
+import math
 import random
 from pathlib import Path
 
@@ -94,7 +95,7 @@ def _add_cradle(midi, track, ch, seg_start, seg_end, symbol, bar_beats, rng,
 
 def arrange(tune, reps=2, tempo=None, transpose=0, intro=2, outro=2,
             seed=1, out_path=None, soft=True, key_shift=None, tempo_exact=False,
-            pad_out=None, bass_style="quarter"):
+            pad_out=None, bass_style="quarter", expressiveness=1.0):
     rng = random.Random(seed)
     bar = tune.bar_beats
     meter = tune.meta.get("M", "4/4")
@@ -145,7 +146,9 @@ def arrange(tune, reps=2, tempo=None, transpose=0, intro=2, outro=2,
             midi.addControllerEvent(track, c, s + 0.05, 64, 127)
             midi.addControllerEvent(track, c, max(s + 0.2, e - 0.06), 64, 0)
 
-    # melody: monophonic, legato (connected to the next note)
+    # melody: monophonic legato with phrase dynamics + light grace notes
+    phrase_len = 4.0 * bar
+    allowed = {(s + key_shift) % 12 for s in (0, 2, 4, 5, 7, 9, 11)}
     for rep in range(reps):
         base = body_start + rep * tune_total
         rep_notes = [(base + st, dur, pitch + transpose + key_shift)
@@ -158,8 +161,24 @@ def arrange(tune, reps=2, tempo=None, transpose=0, intro=2, outro=2,
                     dur = max(dur, gap + 0.02)
                 else:
                     dur = max(dur, gap - 0.01)
-            vel = rng.randint(*MEL_VEL)
+            local = st - base
+            ppos = (local % phrase_len) / phrase_len if phrase_len else 0.0
+            arc = math.sin(math.pi * ppos)
+            vel = rng.randint(16, 38) + int(20 * expressiveness * arc)
+            if ppos < 0.08:
+                vel += int(8 * expressiveness)
+            vel = max(12, min(64, vel))
             _add_note(midi, track, mel_ch, pitch, st, dur, vel, rng)
+            if i > 0 and rng.random() < 0.12 * expressiveness:
+                prev_pitch = rep_notes[i - 1][2]
+                g = None
+                for c in (pitch - 2, pitch + 2, pitch - 1, pitch + 1):
+                    if c != prev_pitch and c != pitch and c % 12 in allowed:
+                        g = c
+                        break
+                if g is not None:
+                    _add_note(midi, track, mel_ch, g, max(0.0, st - 0.1),
+                              0.1, max(10, vel - 8), rng)
 
     out = Path(out_path) if out_path else MIDI_DIR / f"{tune.name}.mid"
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -204,13 +223,14 @@ def main():
     ap.add_argument("--tempo-exact", action="store_true", help="use --tempo as-is")
     ap.add_argument("--pad-midi", default=None, help="write a low pad MIDI here")
     ap.add_argument("--bass", choices=["quarter", "cradle"], default="quarter")
+    ap.add_argument("--expressiveness", type=float, default=1.0)
     args = ap.parse_args()
     tune = abclib.parse_file(args.abc)
     arrange(tune, reps=args.reps, tempo=args.tempo, transpose=args.transpose,
             intro=args.intro, outro=args.outro, seed=args.seed,
             out_path=args.out, soft=not args.bright, key_shift=args.key_shift,
             tempo_exact=args.tempo_exact, pad_out=args.pad_midi,
-            bass_style=args.bass)
+            bass_style=args.bass, expressiveness=args.expressiveness)
 
 
 if __name__ == "__main__":

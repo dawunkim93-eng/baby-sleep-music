@@ -23,7 +23,7 @@ def _scale_pitches():
 
 
 def generate(seed=1, name=None, tempo=None, reps=2, template_index=None,
-             key_shift=None, pad_out=None):
+             key_shift=None, pad_out=None, key_offset=0):
     rng = random.Random(seed)
     ti = template_index if template_index is not None else seed
     t = tpl.template(ti)
@@ -35,6 +35,7 @@ def generate(seed=1, name=None, tempo=None, reps=2, template_index=None,
     tempo = tempo or t["tempo"]
     if key_shift is None:
         key_shift = t["key_shift"]
+    key_shift += key_offset
 
     notes = []
     prev = rng.choice([64, 67, 69])
@@ -80,9 +81,10 @@ def main():
     ap.add_argument("--template", type=int, default=None)
     ap.add_argument("--key-shift", type=int, default=None)
     ap.add_argument("--pad-midi", default=None)
+    ap.add_argument("--key-offset", type=int, default=0)
     args = ap.parse_args()
     generate(args.seed, args.name, args.tempo, args.reps,
-             args.template, args.key_shift, args.pad_midi)
+             args.template, args.key_shift, args.pad_midi, args.key_offset)
 
 
 if __name__ == "__main__":

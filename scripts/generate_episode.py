@@ -109,7 +109,7 @@ def _write_upload(directory, title, category, theme_slug, timestamps, program_se
 
 
 def generate(category="sleep", theme_slug=None, minutes=None, date=None,
-             no_release=False, pad=False, reps=2):
+             no_release=False, pad=False, reps=0):
     st = _load_state()
     if theme_slug is None:
         theme_slug = THEME_ORDER[st["next_index"] % len(THEME_ORDER)]
@@ -120,6 +120,9 @@ def generate(category="sleep", theme_slug=None, minutes=None, date=None,
         category = "sleep" if wd == 1 else ("play" if wd == 4 else "sleep")
     cfg = CATEGORY[category]
     minutes = minutes or cfg["minutes"]
+    tone_shift = {"sleep": -2, "play": 2, "healing": 0}[category]
+    if reps == 0:
+        reps = {"sleep": 6, "play": 4, "healing": 4}[category]
     slug = f"{date}_{theme_slug}"
     outdir = CONTENT / slug
     outdir.mkdir(parents=True, exist_ok=True)
@@ -128,10 +131,10 @@ def generate(category="sleep", theme_slug=None, minutes=None, date=None,
 
     # --- music: 2 rotating arrangements + 8 diverse originals ---
     picks = [ARRANGEMENTS[(idx * 2 + k) % len(ARRANGEMENTS)] for k in range(2)]
-    shifts = [4, -4]
     tracks = []
     for j, name in enumerate(picks):
-        arr_shift = shifts[(idx + j) % 2]  # different keys per arrangement
+        # tone_shift warms the whole episode; the two arrangements differ in key
+        arr_shift = tone_shift + (0 if (idx + j) % 2 == 0 else -3)
         tune = abclib.parse_file(str(ROOT / "tunes" / f"{name}.abc"))
         midi = arrange.arrange(tune, reps=reps, out_path=str(MIDI / f"ep_{name}.mid"),
                                key_shift=arr_shift,
@@ -143,7 +146,7 @@ def generate(category="sleep", theme_slug=None, minutes=None, date=None,
     for i in range(8):
         mid = original.generate(seed=idx * 8 + i + 1,
                                 template_index=(idx * 3 + i),
-                                reps=reps,
+                                reps=reps, key_offset=tone_shift,
                                 pad_out=str(MIDI / f"ep_orig_{i}.mid") if pad else None)
         wav = TRACKS / f"orig_{i:02d}.wav"
         render_track.render_track(mid, wav,
@@ -152,12 +155,14 @@ def generate(category="sleep", theme_slug=None, minutes=None, date=None,
 
     playlist = [str(w) for w, _ in tracks]
 
-    # --- diversity QA (advisory) ---
+    # --- diversity selection: keep the most varied 8 of 10 ---
     try:
-        import qa_similarity
-        qa_similarity.check(str(TRACKS), 0.85, 0.95)
+        import select_library
+        chosen, (smean, smax) = select_library.select(playlist, 8)
+        playlist = chosen
+        print(f"[select] {len(playlist)} tracks mean={smean:.3f} max={smax:.3f}")
     except Exception as e:  # noqa: BLE001
-        print("[episode] QA skipped:", e)
+        print("[episode] selection skipped:", e)
 
     # --- medley + thumbnail + video ---
     medley_wav = ROOT / "output" / f"medley_{slug}.wav"
@@ -210,7 +215,7 @@ def main():
     ap.add_argument("--date", default=None)
     ap.add_argument("--no-release", action="store_true")
     ap.add_argument("--pad", action="store_true", help="add low warm-pad layer")
-    ap.add_argument("--reps", type=int, default=2)
+    ap.add_argument("--reps", type=int, default=0, help="0 = auto by category")
     args = ap.parse_args()
     generate(args.category, args.theme, args.minutes, args.date,
              args.no_release, args.pad, args.reps)

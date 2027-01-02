@@ -33,7 +33,7 @@ def select(files, n):
         remaining.discard(best_i)
 
     pairs = [M[i, j] for a, i in enumerate(selected) for j in selected[a + 1:]]
-    return [names[i] for i in selected], (float(np.mean(pairs)) if pairs else 0.0,
+    return [files[i] for i in selected], (float(np.mean(pairs)) if pairs else 0.0,
                                           float(np.max(pairs)) if pairs else 0.0)
 
 
@@ -46,12 +46,12 @@ def main():
     files = sorted(glob.glob(os.path.join(args.dir, "*.wav")))
     chosen, (mean, mx) = select(files, args.n)
     for c in chosen:
-        print(os.path.join(args.dir, c + ".wav"))
+        print(c)
     print(f"# selected {len(chosen)}  mean={mean:.3f} max={mx:.3f}", file=sys.stderr)
     if args.out:
         with open(args.out, "w") as f:
             for c in chosen:
-                f.write(os.path.join(args.dir, c + ".wav") + "\n")
+                f.write(c + "\n")
 
 
 if __name__ == "__main__":

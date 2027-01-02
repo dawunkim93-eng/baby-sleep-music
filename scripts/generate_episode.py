@@ -75,33 +75,23 @@ def _timestamps(paths, xfade):
     return lines, t
 
 
-def _write_upload(directory, title, category, theme_slug, timestamps, program_sec):
+def _write_upload(directory, theme_slug):
     tags = themes.hashtags(theme_slug)
-    h, m = divmod(int(round(program_sec)), 60)
-    ts = "\n".join(f"{s} {name}" for s, name in timestamps)
-    body = f"""[제목]
-{title}
+    tagline = ("아기자장가, 수면음악, 자장가, 피아노자장가, 태교음악, "
+               "lullaby, baby sleep, sleep music, piano lullaby")
+    body = f"""🌙 포근한 피아노, 잠드는 밤. 포근피아노입니다.
 
-[설명]
-🌙 포근한 피아노, 잠드는 밤. 포근피아노입니다.
-{directory.name}
 아이와 부모의 밤을 위한 잔잔한 피아노를 담았습니다.
 
-⏱ 타임스탬프 (프로그램 1회)
-{ts}
-(약 {h:d}시간 {m:02d}분 지점부터 같은 순서로 반복됩니다)
-
 📌 원곡은 퍼블릭 도메인 자장가이며, 편곡·연주·녹음은 포근피아노의 창작물입니다.
-🎹 Piano: Salamander Grand Piano (Yamaha C5) by Alexander Holm, CC BY 3.0 — rendered with sfizz.
+🎹 Piano: Salamander Grand Piano (Yamaha C5) by Alexander Holm, CC BY 3.0 -- rendered with sfizz.
 
 © 2026 포근피아노 PogunPiano. All rights reserved.
 무단 복제·재업로드를 금합니다. / Unauthorized reuse is not permitted.
 편안한 밤 되세요. 댓글로 오늘의 밤을 남겨주세요 🌙
 
-[태그]
-아기자장가, 수면음악, 자장가, 피아노자장가, 태교음악, lullaby, baby sleep, sleep music, piano lullaby
+{tagline}
 
-[해시태그]
 {' '.join(tags)}
 """
     (directory / "upload.txt").write_text(body)
@@ -178,8 +168,7 @@ def generate(category="sleep", theme_slug=None, minutes=None, date=None,
 
     # --- copy + write metadata ---
     title = f"{t['title_ko']} {minutes // 60}시간 {cfg['emoji']} {cfg['suffix']} | PogunPiano"
-    ts, prog = _timestamps(playlist, 2.5)
-    _write_upload(outdir, title, category, theme_slug, ts, prog)
+    _write_upload(outdir, theme_slug)
     meta = {"date": date, "theme": theme_slug, "category": category,
             "title": title, "minutes": minutes, "video": video.name,
             "tracks": [Path(p).name for p in playlist],

@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Compose a cute 'PogunPiano' thumbnail from the character sheet: the sleeping
-lamb plus clouds/stars/notes, with a theme-name keyword.
+"""Style A ('keyboard blanket') thumbnail per docs/DESIGN_GUIDE.md.
 
-Elements are cut out of images/pogunpiano/character_sheet.png using its light
-blue background, so no SVG rasteriser is needed.
+3840x2160 output. Starry-night theme: navy background, big star, keyboard
+blanket with a coral ribbon, sleeping lamb + baby, Bagel Fat One title and
+Jua top line.
 """
 import argparse
+import math
 from pathlib import Path
 
 import numpy as np
@@ -14,20 +15,25 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 ROOT = Path(__file__).resolve().parent.parent
 IMG = ROOT / "images" / "pogunpiano"
 SHEET = IMG / "character_sheet.png"
-FONT_DIR = Path.home() / ".local/share/fonts/Pretendard"
+FONTS = Path.home() / ".local/share/fonts"
 
-BG = (191, 224, 245)      # #BFE0F5 sheet background
-INK = (74, 47, 36)        # #4A2F24
-MINT = (79, 168, 142)
-GOLD = (255, 209, 92)
-CREAM = (255, 246, 230)
-W, H = 1280, 720
+S = 3
+W, H = 1280 * S, 720 * S
+BG = (38, 50, 107)        # #26326B
+INK = (255, 243, 221)     # #FFF3DD
+WHITE_KEY = (255, 243, 221)
+BLACK_KEY = (74, 47, 36)
+RIBBON = (255, 131, 115)
+STITCH = (255, 217, 207)
+STAR = (255, 209, 92)
+SHEET_BG = (191, 224, 245)
 
 
-def cut(sheet, cx, cy, hw, hh, tol=24):
+def cut(cx, cy, hw, hh, tol=24):
+    sheet = Image.open(SHEET).convert("RGB")
     crop = sheet.crop((cx - hw, cy - hh, cx + hw, cy + hh)).convert("RGBA")
     arr = np.asarray(crop).astype(np.float32)
-    d = np.sqrt(((arr[..., :3] - np.array(BG, np.float32)) ** 2).sum(axis=2))
+    d = np.sqrt(((arr[..., :3] - np.array(SHEET_BG, np.float32)) ** 2).sum(axis=2))
     alpha = np.clip((d - tol) / (tol * 0.8), 0, 1)
     arr[..., 3] = alpha * 255
     out = Image.fromarray(arr.astype(np.uint8))
@@ -37,98 +43,98 @@ def cut(sheet, cx, cy, hw, hh, tol=24):
     return out
 
 
-def paste(canvas, elem, cx, cy, height=None, width=None):
-    if height:
-        w = int(elem.width * height / elem.height)
-        elem = elem.resize((w, height), Image.LANCZOS)
-    elif width:
-        h = int(elem.height * width / elem.width)
-        elem = elem.resize((width, h), Image.LANCZOS)
-    canvas.alpha_composite(elem, (int(cx - elem.width / 2), int(cy - elem.height / 2)))
+def star_points(cx, cy, r, n=5):
+    pts = []
+    for i in range(n * 2):
+        ang = -math.pi / 2 + i * math.pi / n
+        rr = r if i % 2 == 0 else r * 0.42
+        pts.append((cx + rr * math.cos(ang), cy + rr * math.sin(ang)))
+    return pts
 
 
-def make(text, out_path):
-    sheet = Image.open(SHEET).convert("RGB")
+def make(text1, text2, top, out_path):
+    canvas = Image.new("RGBA", (W, H), BG + (255,))
 
-    lamb = cut(sheet, 330, 330, 290, 250)
-    cloud = cut(sheet, 980, 770, 140, 100)
-    star = cut(sheet, 760, 770, 70, 70)
-    notes = cut(sheet, 520, 790, 110, 100)
+    # big star behind characters
+    layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ld = ImageDraw.Draw(layer)
+    ld.polygon(star_points(1000 * S, 300 * S, 280 * S), fill=STAR + (60,))
+    layer = layer.filter(ImageFilter.GaussianBlur(6 * S))
+    canvas = Image.alpha_composite(canvas, layer)
 
-    # background gradient
-    img = Image.new("RGB", (W, H))
-    d = ImageDraw.Draw(img)
-    top, bot = (222, 240, 252), (183, 219, 243)
-    for y in range(H):
-        t = y / (H - 1)
-        d.line([(0, y), (W, y)], fill=tuple(int(top[i] * (1 - t) + bot[i] * t) for i in range(3)))
-
-    # soft cream hill
-    hill = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    hd = ImageDraw.Draw(hill)
-    hd.ellipse([-260, 500, 1540, 980], fill=CREAM + (255,))
-    img = Image.alpha_composite(img.convert("RGBA"), hill)
-    canvas = img
-
-    # moon glow (starry theme)
-    glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    gd = ImageDraw.Draw(glow)
-    mx, my, mr = 1090, 140, 54
-    for r in range(mr * 3, mr, -4):
-        a = int(30 * (1 - (r - mr) / (mr * 2)))
-        gd.ellipse([mx - r, my - r, mx + r, my + r], fill=(255, 240, 200, max(0, a)))
-    gd.ellipse([mx - mr, my - mr, mx + mr, my + mr], fill=(255, 246, 214, 255))
-    glow = glow.filter(ImageFilter.GaussianBlur(8))
-    canvas = Image.alpha_composite(canvas, glow)
-
-    paste(canvas, cloud, 1010, 250, width=300)
-    paste(canvas, notes, 660, 300, height=150)
-    paste(canvas, star, 250, 220, height=70)
-    paste(canvas, star, 860, 170, height=52)
-    paste(canvas, star, 120, 430, height=44)
-    paste(canvas, lamb, 430, 500, height=430)
-
-    # small gold stars
+    # keyboard blanket
     d = ImageDraw.Draw(canvas)
-    for x, y, r in [(700, 120, 12), (930, 360, 10), (180, 300, 9), (1150, 400, 8)]:
-        pts = [(x, y - r), (x + r * 0.3, y - r * 0.3), (x + r, y),
-               (x + r * 0.3, y + r * 0.3), (x, y + r), (x - r * 0.3, y + r * 0.3),
-               (x - r, y), (x - r * 0.3, y - r * 0.3)]
-        d.polygon(pts, fill=GOLD)
+    ktop = 560 * S
+    n_white = 16
+    kw = W / n_white
+    for i in range(n_white):
+        x0 = i * kw
+        d.rectangle([x0 + 2, ktop, x0 + kw - 2, H], fill=WHITE_KEY)
+    for i in range(1, n_white):
+        x = i * kw
+        bw = kw * 0.58
+        bh = (H - ktop) * 0.62
+        d.rectangle([x - bw / 2, ktop, x + bw / 2, ktop + bh], fill=BLACK_KEY)
 
-    # keyword bubble
+    # characters (lamb + baby) on the right
+    lamb = cut(330, 330, 290, 250)
+    baby = cut(1430, 250, 200, 190)
+    lamb = lamb.resize((int(lamb.width * 0.95), int(lamb.height * 0.95)), Image.LANCZOS)
+    baby = baby.resize((int(baby.width * 0.92), int(baby.height * 0.92)), Image.LANCZOS)
+    canvas.alpha_composite(lamb, (int(868 * S - lamb.width / 2), int(390 * S - lamb.height / 2)))
+    canvas.alpha_composite(baby, (int(1130 * S - baby.width / 2), int(462 * S - baby.height / 2)))
+
+    # coral ribbon over the keyboard top (covers lower bodies = blanket)
+    rib = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    rd = ImageDraw.Draw(rib)
+    base = ktop - 10 * S
+    amp = 14 * S
+    thick = 54 * S
+    top_pts, bot_pts = [], []
+    for x in range(-10, W + 11, 6):
+        yt = base + amp * math.sin(x / (140 * S))
+        top_pts.append((x, yt))
+        bot_pts.append((x, yt + thick))
+    rd.polygon(top_pts + bot_pts[::-1], fill=RIBBON + (255,))
+    for i in range(0, len(top_pts) - 1, 2):
+        rd.line([top_pts[i], top_pts[i + 1]], fill=STITCH, width=int(2.5 * S))
+    canvas = Image.alpha_composite(canvas, rib)
+
+    # text
+    d = ImageDraw.Draw(canvas)
     try:
-        fk = ImageFont.truetype(str(FONT_DIR / "Pretendard-SemiBold.otf"), 72)
-        fb = ImageFont.truetype(str(FONT_DIR / "Pretendard-Light.otf"), 26)
+        ftop = ImageFont.truetype(str(FONTS / "Jua-Regular.ttf"), 60 * S)
+        ftitle = ImageFont.truetype(str(FONTS / "BagelFatOne-Regular.ttf"), 204 * S)
     except OSError:
-        fk = fb = ImageFont.load_default()
-    bbox = d.textbbox((0, 0), text, font=fk)
-    tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
-    px, py = 84, 70
-    pad = 26
-    d.rounded_rectangle([px - pad, py - pad, px + tw + pad, py + th + pad * 1.4],
-                        radius=34, fill=(255, 253, 248, 235))
-    d.text((px - bbox[0], py - bbox[1]), text, font=fk, fill=INK)
+        ftop = ftitle = ImageFont.load_default()
 
-    # brand
-    brand = "PogunPiano"
-    bb = d.textbbox((0, 0), brand, font=fb)
-    d.text((W - 70 - (bb[2] - bb[0]), H - 56), brand, font=fb, fill=MINT)
+    def draw_top(txt, x, y):
+        d.text((x + 3 * S, y + 3 * S), txt, font=ftop, fill=(20, 26, 60))
+        d.text((x, y), txt, font=ftop, fill=INK)
+
+    def draw_title(txt, x, y):
+        d.text((x + 4 * S, y + 4 * S), txt, font=ftitle, fill=(20, 26, 60))
+        d.text((x, y), txt, font=ftitle, fill=INK)
+
+    draw_top(top, 60 * S, 34 * S)
+    draw_title(text1, 60 * S, 120 * S)
+    draw_title(text2, 60 * S, 330 * S)
 
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     canvas.convert("RGB").save(out_path, "PNG", optimize=True)
-    print(f"[lamb] {out_path}  ({out_path.stat().st_size // 1024} KB)  "
-          f"lamb={lamb.size} cloud={cloud.size} star={star.size} notes={notes.size}")
+    print(f"[lamb] {out_path}  {W}x{H}  ({out_path.stat().st_size // 1024} KB)")
     return out_path
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--text", default="별빛 자장가")
+    ap.add_argument("--title1", default="별빛")
+    ap.add_argument("--title2", default="자장가")
+    ap.add_argument("--top", default="3시간 아기 수면 피아노")
     ap.add_argument("--out", default=str(IMG / "thumb_starry-night.png"))
     args = ap.parse_args()
-    make(args.text, args.out)
+    make(args.title1, args.title2, args.top, args.out)
 
 
 if __name__ == "__main__":
